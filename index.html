@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Репетитор — Журнал</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.85em' font-size='55' x='2'>📚</text><text y='1em' font-size='48' x='44'>✏️</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -94,6 +93,16 @@
   /* hide app until logged in */
   #appRoot { display: none; }
   #appRoot.visible { display: contents; }
+
+  /* Только для изолированного предпросмотра; оформление рабочего журнала не меняется. */
+  .demo-tools { display: none; }
+  .journal-preview .demo-tools { display: flex; align-items: center; gap: 8px; }
+  .demo-badge { color: white; border: 1px solid rgba(255,255,255,.45); padding: 4px 9px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .journal-preview .journal-account-only, .journal-preview #headerDate, .journal-preview .backup-box,
+  .journal-preview .topic-order-hint { display: none; }
+  .preview-guide { margin-bottom: 16px; padding: 12px 16px; border-left: 3px solid var(--indigo); border-radius: 8px; background: var(--indigo-lt); font-size: 13px; line-height: 1.5; }
+  .preview-guide strong { display: block; color: var(--text); font-size: 14px; }
+  .preview-guide small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
 
   /* ── TOP BAR ── */
   header {
@@ -226,6 +235,7 @@
     padding: 0 8px 8px;
   }
   .student-card {
+    width:100%; text-align:left; background:transparent; color:var(--text); font:inherit;
     border-radius: var(--radius);
     padding: 12px 12px;
     cursor: pointer;
@@ -235,7 +245,28 @@
     transition: background .15s, box-shadow .15s;
     border: 1.5px solid transparent;
   }
+  .student-card .student-name, .student-card .student-subject, .student-card .student-slot,
+  .student-card .progress-bar, .student-card .progress-fill { display:block; }
+  .student-slot { font-size:11px; color:var(--indigo); font-weight:600; margin-top:1px; }
   .student-card:hover { background: var(--indigo-lt); }
+  .student-card:focus-visible, .btn-student-activity:focus-visible { outline:2px solid var(--indigo); outline-offset:2px; }
+  .inactive-students { margin-top:6px; padding-top:15px; border-top:1px solid var(--border); }
+  .inactive-students[hidden], .student-state-badge[hidden], .schedule-paused-note[hidden] { display:none !important; }
+  .inactive-students .sidebar-title { display:flex; align-items:center; gap:7px; color:#6c666b; }
+  .inactive-count { padding:1px 7px; border-radius:12px; background:#f0edef; color:#615b60; font-size:11px; }
+  .roster-empty { padding:5px 8px; color:var(--muted); font-size:12px; }
+  .student-card.is-inactive .avatar, .student-header.is-inactive > .avatar {
+    filter:grayscale(1); opacity:.64; color:#464348; background:#d0cfd1 !important;
+  }
+  .student-card.is-inactive .ring-wrap, .student-card.is-inactive .progress-bar { filter:grayscale(1); opacity:.75; }
+  .student-card.is-inactive:hover { background:#f7f5f6; }
+  .student-card.is-inactive.active { background:#f2f0f1; border-color:#bab5b9; }
+  .student-state-badge { display:inline-block; margin-top:4px; margin-left:4px; border-radius:6px; padding:3px 8px; background:#efedef; color:#5f5960; font-size:12px; font-weight:600; }
+  .btn-student-activity { font:600 13px 'Inter',sans-serif; color:#655d64; background:#fff; border:1.5px solid #d8d1d5; border-radius:8px; padding:7px 12px; cursor:pointer; }
+  .btn-student-activity:hover { background:#f4f1f3; border-color:#afa5ac; }
+  .student-header.is-inactive .btn-student-activity { color:var(--blue); background:var(--indigo-lt); border-color:#dfbfd1; }
+  .schedule-paused-note { font-size:12px; color:#706a70; margin:4px 0 0; }
+  .status-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
   .student-card.active {
     background: var(--indigo-lt);
     border-color: var(--indigo);
@@ -297,7 +328,7 @@
     flex-wrap: wrap;
   }
   .student-header-info { flex: 1; min-width: 160px; }
-  .student-header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; flex-wrap: wrap; margin-left: auto; }
+  .student-header-actions { max-width:100%; display: flex; gap: 8px; align-items: center; flex-shrink: 0; flex-wrap: wrap; margin-left: auto; }
   .student-header .avatar { width: 54px; height: 54px; font-size: 20px; flex-shrink: 0; }
   .student-header h1 {
     font-family: 'Montserrat', sans-serif;
@@ -314,6 +345,33 @@
     padding: 3px 10px;
     margin-top: 4px;
   }
+
+  /* PARENT-CONTACTS */
+  .parent-contacts { margin:0 0 16px; color:#644b59; font:14px/1.45 system-ui,sans-serif; }
+  .parent-contacts > summary { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:5px 10px; border:1px solid #dfced8; border-radius:8px; background:#fff; color:#78435f; font:600 13px/1.4 system-ui,sans-serif; list-style:none; cursor:pointer; }
+  .parent-contacts > summary::-webkit-details-marker { display:none; }
+  .parent-contacts > summary:hover,.parent-contacts[open] > summary { background:#fbf1f6; border-color:#cba7ba; }
+  .pc-chevron { display:inline-block; font-size:15px; line-height:1; } .parent-contacts[open] .pc-chevron { transform:rotate(180deg); }
+  .pc-panel { max-width:720px; margin-top:7px; padding:14px; background:#fff; border:1px solid #e8d9e2; border-radius:11px; }
+  .pc-list { list-style:none; padding:0; margin:0 0 12px; }
+  .pc-row,.pc-actions,.pc-tools { display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px; }
+  .pc-row { padding:7px 0; border-bottom:1px solid #f1e5ec; }
+  .pc-copy { flex:1 1 150px; min-width:0; overflow-wrap:anywhere; } .pc-copy b,.pc-copy small { display:block; }
+  .pc-copy b { color:#583447; } .pc-copy small,.pc-help,.pc-empty,.pc-static { color:#765e6b; font-size:12px; }
+  .pc-actions,.pc-tools { gap:6px; }
+  .pc-panel button { min-height:32px; padding:3px 9px; border:1px solid #e1d1db; border-radius:7px; background:white; color:#745368; font:600 12px/1.3 system-ui,sans-serif; cursor:pointer; }
+  .pc-panel .pc-remove { min-width:32px; font-size:18px; } .pc-panel .pc-danger { color:#942f47; }
+  .pc-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:7px 12px; }
+  .pc-fields label { display:block; min-width:0; font-size:13px; font-weight:600; } .pc-fields label span { color:#786672; font-weight:400; }
+  .pc-fields input { display:block; width:100%; min-width:0; margin-top:3px; padding:8px; background:white; color:#50313f; border:1px solid #d6c4ce; border-radius:7px; font:16px/1.35 system-ui,sans-serif; }
+  .pc-fields input[aria-invalid=true] { border-color:#a23653; }
+  .parent-contacts :focus-visible { outline:2px solid #944b70; outline-offset:2px; }
+  .pc-tools { margin-top:10px; } .pc-panel .pc-primary { background:#854862; color:#fff; border-color:#854862; padding:7px 12px; }
+  .pc-status { color:#6c5664; font-size:12px; } .pc-help,.pc-static { margin:8px 0 0; }
+  .parent-contacts [hidden] { display:none!important; }
+  @media(max-width:600px){.pc-panel button,.parent-contacts > summary{min-height:40px}.pc-panel .pc-remove{min-width:40px}}
+  @media print{.parent-contacts{display:none!important}}
+  /* /PARENT-CONTACTS */
 
   /* SCHEDULE BLOCK in student header */
   .schedule-block {
@@ -547,6 +605,8 @@
   /* TOPICS */
   .topics-list { display: flex; flex-direction: column; gap: 8px; }
   .topic-row {
+    position: relative;
+    scroll-margin: calc(var(--hdr-h) + 70px) 0 80px;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -557,6 +617,42 @@
     cursor: pointer;
   }
   .topic-row:hover { border-color: var(--indigo); background: var(--indigo-lt); }
+  .topic-grip {
+    display: inline-flex; flex: 0 0 28px; align-items: center; justify-content: center;
+    width: 28px; height: 32px; margin-left: -7px; padding: 0; border: 0; border-radius: 6px;
+    color: #86828a; background: transparent; cursor: grab; touch-action: none;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  }
+  .topic-grip svg { flex: none; pointer-events: none; }
+  .topic-grip:hover:not(:disabled), .topic-grip[aria-expanded="true"] { color: #57535c; background: #efedf0; }
+  .topic-grip:focus-visible, .topic-order-menu button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+  .topic-grip:disabled { opacity: .45; cursor: default; }
+  .topic-order-hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .topic-order-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topic-order-active { overflow-anchor: none; user-select: none; -webkit-user-select: none; }
+  .topic-row.topic-source { opacity: .45; border-style: dashed; }
+  .topic-order-active, .topic-order-active * { cursor: grabbing !important; }
+  .topic-before::before, .topic-after::after {
+    content: ''; position: absolute; z-index: 2; height: 3px; left: 1px; right: 1px;
+    border-radius: 3px; background: var(--indigo); pointer-events: none;
+  }
+  .topic-before::before { top: -7px; }
+  .topic-after::after { bottom: -7px; }
+  .topic-drag-preview {
+    position: fixed; top: 0; left: 0; z-index: 600; pointer-events: none; max-width: min(320px, calc(100vw - 16px));
+    padding: 9px 13px; border: 1px solid var(--border); border-left: 3px solid var(--indigo); border-radius: 8px;
+    background: var(--surface); color: var(--text); box-shadow: 0 5px 18px rgba(90,60,78,.18);
+    font-size: 13px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .topic-menu-open { z-index: 5; }
+  .topic-order-menu {
+    position: absolute; top: calc(100% + 4px); left: 2px; display: flex; gap: 2px; max-width: 100%; padding: 4px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px; box-shadow: 0 4px 16px rgba(90,60,78,.15);
+  }
+  .topic-order-menu.above { top: auto; bottom: calc(100% + 4px); }
+  .topic-order-menu button { border: 0; border-radius: 5px; padding: 7px 9px; background: transparent; color: var(--text); font: 600 12px 'Inter', sans-serif; white-space: nowrap; cursor: pointer; }
+  .topic-order-menu button:hover:not(:disabled) { background: var(--indigo-lt); }
+  .topic-order-menu button:disabled { opacity: .4; cursor: default; }
   .topic-check {
     width: 20px; height: 20px;
     border-radius: 50%;
@@ -779,25 +875,28 @@
     transition: border-color .15s, background .15s;
   }
   .hw-row:hover { border-color: var(--indigo); background: var(--indigo-lt); }
-  .hw-badge {
-    flex-shrink: 0;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    border-radius: 6px;
-    padding: 3px 9px;
-    cursor: pointer;
-    border: none;
-    font-family: 'Inter', sans-serif;
-    transition: background .15s, color .15s;
-  }
-  .hw-badge.pending  { background: var(--amber-lt); color: var(--amber); }
-  .hw-badge.done     { background: var(--green-lt);  color: var(--green); }
-  .hw-badge.overdue  { background: var(--red-lt);    color: var(--red);   }
-  .hw-text { flex: 1; font-size: 14px; }
-  .hw-row.status-done .hw-text { color: var(--muted); text-decoration: line-through; }
-  .hw-due { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+  /* HW-CONTROL: одни и те же нативные поля в журнале и демо, включая просмотр без JS */
+  .hw-control { position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:0; }
+  .hw-choice { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); }
+  .hw-choice + label { display:inline-flex; align-items:center; min-height:34px; padding:4px 10px; border:1px solid #e6d9e0; border-radius:7px; background:#fff; color:#715965; cursor:pointer; font:600 13px/1.3 system-ui,sans-serif; }
+  .hw-choice:checked + label { border-color:#a86c86; background:#f8e9f0; color:#733952; }
+  .hw-choice[value=done]:checked + label { border-color:#88b69e; background:#eaf5ee; color:#295f42; }
+  .hw-choice:focus-visible + label,.hw-pct:focus-visible { outline:2px solid #894663; outline-offset:2px; }
+  .hw-value,.hw-zero { margin-left:4px; color:#624f59; font:600 14px/1.3 system-ui,sans-serif; }
+  .hw-value { display:none; align-items:center; gap:4px; }
+  .hw-choice[value=done]:checked ~ .hw-value { display:inline-flex; }
+  .hw-choice[value=done]:checked ~ .hw-zero { display:none; }
+  .hw-pct { box-sizing:border-box; width:4.4em; min-height:34px; padding:4px 5px; border:1px solid #d3beca; border-radius:7px; background:#fff; color:#513044; font:600 16px/1.3 system-ui,sans-serif; text-align:center; }
+  .hw-feedback:not(:empty) { flex-basis:100%; color:#90334e; font:13px/1.4 system-ui,sans-serif; }
+  /* /HW-CONTROL */
+  .hw-text { flex:1; min-width:0; overflow-wrap:anywhere; font-size:14px; font-weight:550; line-height:1.45; }
+  .hw-row.status-done .hw-text { color:var(--muted); text-decoration:line-through; }
+  .hw-actions,.hw-meta { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+  .hw-actions { width:100%; justify-content:space-between; }
+  .hw-due,.hw-help { color:var(--muted); font-size:12px; line-height:1.5; }
+  .hw-late { margin-left:4px; color:#9e3948; }
+  .hw-help { margin:-10px 0 14px; font-size:13px; }
+  .hw-row .btn-remove-item { flex:none; }
 
   .hw-add-row {
     display: flex;
@@ -1649,21 +1748,20 @@
     .student-header h1 { font-size: 20px; }
     .student-header-actions { margin-left: 0; width: 100%; }
     .btn-edit-item, .btn-delete-item { min-width: 36px; min-height: 36px; }
-    .hw-main-line { display: grid !important; grid-template-columns: auto 1fr auto auto; gap: 8px 10px; align-items: start; }
-    .hw-main-line > .hw-badge { grid-column: 1; grid-row: 1; }
-    .hw-main-line > .hw-text { grid-column: 2; grid-row: 1; min-width: 0; overflow-wrap: anywhere; }
-    .hw-main-line > .btn-remove-item { grid-column: 4; grid-row: 1; }
-    .hw-main-line > .hw-due { grid-column: 1 / 3; grid-row: 2; }
-    .hw-main-line > .btn-attach { grid-column: 3 / 5; grid-row: 2; justify-self: end; min-height: 34px; }
+    .hw-row { padding:10px 12px; gap:8px; }
+    .hw-main-line { align-items:flex-start; }
+    .hw-row .btn-attach,.hw-choice + label,.hw-pct { min-height:40px; }
     .sg-lesson { flex-direction: column; align-items: flex-start; gap: 2px; padding: 4px 6px; }
     .sg-lesson-name { flex: none; width: 100%; font-size: 12px; padding-right: 20px; }
     .sg-lesson .sg-prep-check { position: absolute; top: 4px; right: 4px; }
-    .topic-row { display: grid; grid-template-columns: auto 1fr auto auto; align-items: start; gap: 8px 10px; }
-    .topic-row > .topic-check { grid-column: 1; grid-row: 1; margin-top: 2px; }
-    .topic-row > .topic-text { grid-column: 2; grid-row: 1; min-width: 0; overflow-wrap: anywhere; }
-    .topic-row > .btn-edit-item { grid-column: 3; grid-row: 1; }
-    .topic-row > .btn-remove-item { grid-column: 4; grid-row: 1; }
-    .topic-row > .topic-date-wrap { grid-column: 2 / -1; grid-row: 2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .topic-row { display: grid; grid-template-columns: 32px 20px minmax(0,1fr) auto auto; align-items: center; gap: 5px 7px; padding: 8px 8px 8px 3px; }
+    .topic-row > .topic-grip { grid-column: 1; grid-row: 1 / 3; width: 32px; height: 44px; margin: 0; }
+    .topic-row > .topic-check { grid-column: 2; grid-row: 1; }
+    .topic-row > .topic-text, .topic-row > .topic-text-input { grid-column: 3; grid-row: 1; min-width: 0; overflow-wrap: anywhere; }
+    .topic-row > .btn-edit-item { grid-column: 4; grid-row: 1; }
+    .topic-row > .btn-remove-item { grid-column: 5; grid-row: 1; }
+    .topic-row > .topic-date-wrap { grid-column: 3 / -1; grid-row: 2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .topic-order-menu button { min-height: 40px; }
   }
   @media (max-width: 700px) {
     .schedule-grid-wrap, .schedule-legend { display: none; }
@@ -1672,16 +1770,34 @@
   }
 
   /* ── REPORT MODAL ── */
-  .report-modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:500; align-items:center; justify-content:center; }
+  body.report-open { overflow: hidden; }
+  .report-modal-overlay { display:none; position:fixed; inset:0; padding:12px; background:rgba(40,23,33,.4); z-index:500; align-items:center; justify-content:center; }
   .report-modal-overlay.open { display:flex; }
-  .report-modal { background:var(--surface); border-radius:var(--radius); padding:24px 28px; max-width:420px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,.18); }
-  .report-modal h3 { margin-bottom:16px; font-size:17px; }
-  .report-period-presets { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-  .preset-btn { padding:6px 14px; border-radius:20px; border:1px solid var(--border); background:var(--surface); cursor:pointer; font-size:12px; font-weight:600; color:var(--muted); }
+  .report-modal { background:var(--surface); border-radius:var(--radius); padding:22px 24px; width:100%; max-width:448px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; box-shadow:0 8px 32px rgba(0,0,0,.18); }
+  .report-modal [hidden] { display:none !important; }
+  .report-modal h3 { margin:0 0 4px; color:var(--blue); font:700 19px/1.3 'Montserrat',sans-serif; }
+  .report-modal h3:focus { outline:none; }
+  .report-context { margin:0 0 16px; font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
+  .report-period, .report-sections { border:0; min-width:0; padding:0; margin:0 0 16px; }
+  .report-modal legend { font-size:14px; font-weight:700; margin:0 0 8px; padding:0; }
+  .report-period-presets { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .preset-btn { padding:6px 12px; border-radius:20px; border:1.5px solid var(--border); background:var(--surface); cursor:pointer; font-size:12px; font-weight:600; color:var(--muted); }
   .preset-btn:hover, .preset-btn.active { background:var(--indigo); color:#fff; border-color:var(--indigo); }
-  .report-date-row { display:flex; gap:12px; align-items:flex-end; margin-bottom:16px; }
+  .report-date-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .report-date-row label { font-size:12px; color:var(--muted); font-weight:600; display:block; margin-bottom:4px; }
-  .report-date-row input { font-size:13px; border:1px solid var(--border); border-radius:8px; padding:7px 10px; background:var(--surface); color:var(--text); width:140px; }
+  .report-date-row input { font:inherit; font-size:14px; min-width:0; width:100%; border:1px solid var(--border); border-radius:8px; padding:7px 8px; background:var(--surface); color:var(--text); }
+  .report-help, .report-status { margin:0; font-size:12px; line-height:1.45; color:var(--muted); }
+  .report-options { display:grid; gap:2px; padding:4px; margin:7px 0; border:1px solid var(--border); border-radius:10px; }
+  .report-option { display:flex; align-items:center; gap:10px; min-height:34px; padding:5px 9px; border-radius:6px; font-size:14px; cursor:pointer; }
+  .report-option:hover, .report-option:focus-within { background:var(--indigo-lt); }
+  .report-option input { flex:none; width:17px; height:17px; margin:0; accent-color:var(--indigo); cursor:pointer; }
+  .report-option input:focus-visible, .report-modal button:focus-visible { outline:2px solid var(--indigo); outline-offset:2px; }
+  .report-status.needs-choice { color:#a22b46; font-weight:600; }
+  .report-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .report-actions button:disabled { opacity:.48; cursor:not-allowed; }
+  .report-modal-overlay.reading .report-modal { max-width:848px; }
+  .report-paper { display:block; width:100%; height:58vh; height:58dvh; min-height:130px; border:1px solid var(--border); border-radius:9px; margin:9px 0 14px; background:#fff; }
+  @media (max-width:600px) { .report-modal { padding:18px 16px; } .report-option { min-height:40px; } .report-date-row input { font-size:16px; } }
 
   /* ── BREAKS ── */
   .sg-break { position:absolute; inset:1px 2px; border-radius:6px; background:rgba(120,110,125,.22);
@@ -1743,8 +1859,9 @@
   </div>
   <div style="display:flex;align-items:center;gap:12px">
     <div class="header-date" id="headerDate"></div>
-    <button class="header-home-btn" onclick="showChangePassword()" title="Сменить пароль" style="font-size:16px;padding:4px 10px">🔑</button>
-    <button class="header-home-btn" onclick="logout()" title="Выйти" style="font-size:16px;padding:4px 10px">🚪</button>
+    <div class="demo-tools"><span class="demo-badge">Демо</span><button type="button" class="header-home-btn" id="demoReset" onclick="openJournalDemo()">↺ Сбросить пример</button></div>
+    <button class="header-home-btn journal-account-only" onclick="showChangePassword()" title="Сменить пароль" style="font-size:16px;padding:4px 10px">🔑</button>
+    <button class="header-home-btn journal-account-only" onclick="logout()" title="Выйти" style="font-size:16px;padding:4px 10px">🚪</button>
   </div>
 </header>
 
@@ -1754,6 +1871,10 @@
     <div class="sidebar-title">Ученики</div>
     <div id="studentList"></div>
     <button class="btn-add-student" onclick="closeStudentsDrawer();openAddStudentModal()">+ Добавить ученика</button>
+    <section id="inactiveStudents" class="inactive-students" aria-labelledby="inactiveStudentsTitle" hidden>
+      <h2 class="sidebar-title" id="inactiveStudentsTitle">Неактивные <span class="inactive-count" id="inactiveCount"></span></h2>
+      <div id="inactiveStudentList"></div>
+    </section>
   </aside>
 
   <main id="mainContent">
@@ -1797,6 +1918,23 @@
 </div>
 
 <script>
+// ─── RUNTIME MODE ───────────────────────────────────────────────────────────
+// Непрозрачный iframe предпросмотра не имеет доступа к хранилищам обычного сайта.
+// Это отдельный вымышленный пример, а не вход в рабочий журнал без пароля.
+const JOURNAL_MODE = (() => {
+  const embedded = window.self !== window.top;
+  if (embedded && window.origin === 'null') return 'preview';
+  try { void window.localStorage.length; void window.sessionStorage.length; }
+  catch (_) { return embedded ? 'preview' : 'no-storage'; }
+  if (!window.crypto?.subtle) return embedded ? 'preview' : 'no-crypto';
+  return 'journal';
+})();
+if (JOURNAL_MODE === 'journal') {
+  // Не задерживаем запуск и не пытаемся скачать шрифт из изолированного окна.
+  const font = document.createElement('link'); font.rel = 'stylesheet';
+  font.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap'; document.head.appendChild(font);
+}
+
 // ─── AUTH ────────────────────────────────────────────────────────────────────
 const AUTH_KEY   = 'tutorAuth_hash';
 const SESSION_KEY = 'tutorAuth_session';
@@ -1824,6 +1962,7 @@ function showLoginScreen() {
 }
 
 async function submitLogin() {
+  if (JOURNAL_MODE !== 'journal' || document.getElementById('loginPassword').disabled) return;
   const pwd = document.getElementById('loginPassword').value;
   const errEl = document.getElementById('loginError');
   if (!pwd) { errEl.classList.add('show'); errEl.textContent = 'Введите пароль.'; return; }
@@ -1892,10 +2031,23 @@ async function submitChangePassword() {
 }
 
 // Boot: check session before showing anything
+function explainBlockedLogin(msg) {
+  document.getElementById('loginPassword').disabled = true;
+  document.querySelector('#loginScreen .login-btn').disabled = true;
+  document.getElementById('loginHint').textContent = msg;
+}
 (function boot() {
+  if (JOURNAL_MODE === 'preview') return;
+  if (JOURNAL_MODE !== 'journal') {
+    explainBlockedLogin(JOURNAL_MODE === 'no-crypto'
+      ? 'Для входа откройте рабочий журнал по HTTPS в обычной вкладке браузера.'
+      : 'Браузер заблокировал хранение данных. Для входа откройте журнал в обычной вкладке и разрешите хранение данных для этого сайта.');
+    return;
+  }
   // Pre-seed password hash if not yet set (first launch on new device)
   const PRESET_HASH = '58a6d6801ae771e632351013ffe8e53628287bf5310e469c8c48573669011ef0';
-  if (!getStoredHash()) setStoredHash(PRESET_HASH);
+  try { if (!getStoredHash()) setStoredHash(PRESET_HASH); }
+  catch (_) { explainBlockedLogin('Браузер не разрешает сохранить данные входа. Проверьте разрешения сайта и свободное место.'); return; }
 
   if (hasSession()) {
     // Already logged in this browser session
@@ -1934,7 +2086,12 @@ let _pendingResultImages = [];
 let _attachingResultId = null;
 let editingStudentId = null;
 
+// Регистрируем до сброса очереди сохранения, чтобы в неё попало и число в фокусе.
+window.addEventListener('pagehide', finishHomeworkEdit, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) finishHomeworkEdit(); }, true);
+
 function load() {
+  if (JOURNAL_MODE !== 'journal') return;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -2054,6 +2211,7 @@ function isDirty() { try { return localStorage.getItem(DIRTY_KEY) === '1'; } cat
 function syncKey() { return JSON.stringify(state, (k, v) => (k === 'view' || k === 'activeId') ? undefined : v); }
 
 function loadFromCloud() {
+  if (JOURNAL_MODE !== 'journal') return;
   setCloudStatus('busy');
   fetch(JSONBIN_URL + '/latest', {
     headers: { 'X-Master-Key': JSONBIN_API_KEY, 'X-Bin-Meta': 'false' }
@@ -2083,9 +2241,11 @@ function loadFromCloud() {
 }
 
 function saveLocal() {
+  if (JOURNAL_MODE !== 'journal') return;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
 }
 function save() {
+  if (JOURNAL_MODE !== 'journal') return;
   saveLocal();
   setDirty(true);
   clearTimeout(_saveTimer);
@@ -2098,6 +2258,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('pagehide', flushCloud);
 
 function saveToCloud() {
+  if (JOURNAL_MODE !== 'journal') return;
   clearTimeout(_saveTimer); _saveTimer = null;
   if (!cloudLoaded) { setCloudStatus('err', 'Облако ещё не прочитано: изменения пока только на этом устройстве'); return; }
   const key = syncKey();
@@ -2121,6 +2282,7 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 function initApp() {
+  if (JOURNAL_MODE !== 'journal') return;
   load();
 
   document.getElementById('headerDate').textContent = new Date().toLocaleDateString('ru-RU', {
@@ -2152,32 +2314,84 @@ function initApp() {
 }
 
 // Auto-init if session already active (boot() set _autoInit)
-if (window._autoInit) initApp();
+if (JOURNAL_MODE === 'journal' && window._autoInit) initApp();
+
+// ─── OFFLINE PREVIEW ─────────────────────────────────────────────────────────
+function openJournalDemo() {
+  if (JOURNAL_MODE !== 'preview') return;
+  const day = n => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
+  const student = {
+    id:'demo-student', name:'Демо-ученик', subject:'Математика · 7 класс', color:'#C2D8F2',
+    topics: [
+      {id:'demo-percent', text:'Проценты и скидки', done:false, planDate:day(-3), doneDate:''},
+      {id:'demo-fractions', text:'Сложение дробей', done:true, planDate:day(-2), doneDate:day(-2)},
+      {id:'demo-brackets', text:'Раскрытие скобок', done:false, planDate:day(1), doneDate:''},
+      {id:'demo-equations', text:'Линейные уравнения', done:false, planDate:day(3), doneDate:''},
+      {id:'demo-problems', text:'Текстовые задачи', done:false, planDate:day(5), doneDate:''}
+    ],
+    attendance:[
+      {id:'demo-att-1',date:day(-9),present:true,note:'Разобрали сравнение дробей.'},
+      {id:'demo-att-2',date:day(-2),present:true,note:'Самостоятельно решил задачу на сложение дробей.'}
+    ],
+    homework:[
+      {id:'demo-hw-1',text:'Упражнения на общий знаменатель',due:day(-2),status:'done',completionPercent:60,images:[]},
+      {id:'demo-hw-2',text:'Раскрыть скобки в пяти выражениях',due:day(1),status:'pending',images:[]}
+    ],
+    results:[{id:'demo-test',title:'Проверочная по дробям',type:'Тест',date:day(-2),score:8,maxScore:10,comment:'',images:[]}],
+    mistakes:[{id:'demo-mistake',date:day(-2),text:'Иногда пропускает знак минус перед скобками.'}],
+    payments:[{id:'demo-paid',date:day(-9),amount:1200,paid:true},{id:'demo-unpaid',date:day(-2),amount:1200,paid:false}],
+    links:[], boardUrl:'', hourlyRate:1200, schedule:{slots:[]}
+  };
+  state = {students:[student], activeId:student.id, view:'student', templates:[], breaks:[], quickLinks:[], prep:{}};
+  activeTab = location.hash === '#homework' ? 'homework' : 'topics'; _qlEdit = null; _brkDays = []; schedMobDay = null;
+  _pendingNewImages = []; _pendingResultImages = []; _pendingBackup = null;
+  document.querySelectorAll('#applyTemplateConfirm, #deleteStudentConfirm, #sessionNoteEditor').forEach(el => el.remove());
+  document.documentElement.classList.add('journal-preview');
+  document.getElementById('loginScreen')?.classList.add('hidden');
+  document.getElementById('appRoot').style.display = 'contents';
+  setNavActive(null); renderSidebar(); renderMain();
+}
 
 // ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+// Отсутствие флага в старых журналах = активный ученик. При чтении ничего не
+// перезаписываем; обе группы — представления одного массива с прежними записями и ID.
+function isStudentInactive(s) { return s.inactive === true; }
+function activeStudents() { return state.students.filter(s => !isStudentInactive(s)); }
+
 function renderSidebar() {
-  const list = document.getElementById('studentList');
-  list.innerHTML = '';
+  const activeList = document.getElementById('studentList');
+  const inactiveList = document.getElementById('inactiveStudentList');
+  const active = document.createDocumentFragment(), inactive = document.createDocumentFragment();
+  let pausedCount = 0;
   state.students.forEach(s => {
+    const paused = isStudentInactive(s), selected = s.id === state.activeId && state.view === 'student';
     const pct = progressOf(s);
-    const el = document.createElement('div');
-    el.className = 'student-card' + (s.id === state.activeId && state.view === 'student' ? ' active' : '');
+    const el = document.createElement('button');
+    el.type = 'button'; el.dataset.studentId = s.id;
+    el.className = 'student-card' + (selected ? ' active' : '') + (paused ? ' is-inactive' : '');
+    el.setAttribute('aria-label', s.name + (paused ? ' — неактивный ученик' : ''));
+    if (selected) el.setAttribute('aria-current', 'true');
     el.onclick = () => selectStudent(s.id);
-    const sch = s.schedule || {};
-    const slots = normalizeSchedule(sch);
+    const slots = paused ? [] : normalizeSchedule(s.schedule || {});
     const schText = slots.map(sl => sl.day + (sl.time ? ' ' + sl.time : '')).join(' / ');
     el.innerHTML = `
-      <div class="avatar" style="background:${s.color}">${initials(s.name)}</div>
-      <div class="student-info">
-        <div class="student-name">${esc(s.name)}</div>
-        <div class="student-subject">${esc(s.subject)}</div>
-        ${schText ? `<div style="font-size:11px;color:var(--indigo);font-weight:600;margin-top:1px">📅 ${esc(schText)}</div>` : ''}
-        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-      </div>
-      <div class="ring-wrap">${renderRing(pct, s.color)}</div>
-    `;
-    list.appendChild(el);
+      <span class="avatar" style="background:${esc(s.color)}" aria-hidden="true">${esc(initials(s.name))}</span>
+      <span class="student-info">
+        <span class="student-name">${esc(s.name)}</span>
+        <span class="student-subject">${esc(s.subject)}</span>
+        ${schText ? `<span class="student-slot">📅 ${esc(schText)}</span>` : ''}
+        <span class="progress-bar"><span class="progress-fill" style="width:${pct}%"></span></span>
+      </span>
+      <span class="ring-wrap">${renderRing(pct, esc(s.color))}</span>`;
+    if (paused) { inactive.appendChild(el); pausedCount++; } else active.appendChild(el);
   });
+  if (pausedCount && pausedCount === state.students.length) {
+    const note = document.createElement('p'); note.className = 'roster-empty';
+    note.textContent = 'Активных учеников пока нет'; active.appendChild(note);
+  }
+  activeList.replaceChildren(active); inactiveList.replaceChildren(inactive);
+  document.getElementById('inactiveCount').textContent = String(pausedCount);
+  document.getElementById('inactiveStudents').hidden = !pausedCount;
 }
 
 function renderRing(pct, color) {
@@ -2259,8 +2473,9 @@ function renderScheduleView() {
   }
 
   // Build lookup: dayIndex → [{student, time, duration}]
+  const scheduledStudents = activeStudents().filter(s => normalizeSchedule(s.schedule || {}).some(sl => DAYS.includes(sl.day) && sl.time));
   const lessonsByDay = Array.from({length: 7}, () => []);
-  state.students.forEach(s => {
+  scheduledStudents.forEach(s => {
     const slots = normalizeSchedule(s.schedule || {});
     slots.forEach(sl => {
       const di = DAYS.indexOf(sl.day);
@@ -2343,9 +2558,8 @@ function renderScheduleView() {
   </div>`;
 
   // Legend
-  const hasStudentsWithSchedule = state.students.some(s => normalizeSchedule(s.schedule || {}).length > 0);
-  const legendHtml = state.students
-    .filter(s => normalizeSchedule(s.schedule || {}).length > 0)
+  const hasStudentsWithSchedule = scheduledStudents.length > 0;
+  const legendHtml = scheduledStudents
     .map(s => `
       <div class="legend-item" onclick="selectStudent('${s.id}')">
         <div class="legend-dot" style="background:${darkenColor(s.color)}"></div>
@@ -2364,8 +2578,8 @@ function renderScheduleView() {
       ${hasStudentsWithSchedule
         ? `<div class="schedule-legend">${legendHtml}</div>`
         : `<div style="color:var(--muted);font-size:14px;margin-bottom:16px">
-            Пока ни у одного ученика не задано расписание.
-            Откройте карточку ученика и задайте расписание — оно появится здесь автоматически.
+            В расписании пока нет занятий активных учеников.
+            Занятия неактивных учеников сохраняются в их карточках.
           </div>`}
       ${agendaBlock}
       <div class="schedule-grid-wrap">
@@ -2461,6 +2675,7 @@ function prepKey_(studentId, dayIdx, time) {
 // Отметки хранятся в state.prep и синхронизируются через облако вместе со всеми данными.
 // absorbLegacyPrep переносит отметки старого формата (отдельные ключи prep_* в localStorage) в state.prep.
 function absorbLegacyPrep() {
+  if (JOURNAL_MODE !== 'journal') return false;
   let found = false;
   try {
     if (!state.prep || typeof state.prep !== 'object') state.prep = {};
@@ -2489,8 +2704,14 @@ function togglePrep(key, el) {
 }
 
 function resetAllPrep() {
-  state.prep = {};
-  save();
+  // Сбрасываем только отметки текущего расписания. Пауза в занятиях не должна
+  // стирать подготовку скрытых учеников, даже когда сбрасывают видимую неделю.
+  let changed = false;
+  activeStudents().forEach(s => normalizeSchedule(s.schedule || {}).forEach(sl => {
+    const key = prepKey_(s.id, WEEK_DAYS.indexOf(sl.day), sl.time);
+    if (state.prep && Object.prototype.hasOwnProperty.call(state.prep, key)) { delete state.prep[key]; changed = true; }
+  }));
+  if (changed) save();
   // Re-render only the checkboxes without full re-render for smoothness
   document.querySelectorAll('.sg-prep-check, .ag-check').forEach(el => {
     el.classList.remove('checked');
@@ -2604,19 +2825,16 @@ function renderDashboard() {
   }
 
   // Aggregate stats
-  let totalStudents = state.students.length;
+  const totalStudents = activeStudents().length;
   let totalHwPending = 0;
-  let totalUnpaid = 0;
   let totalUnpaidSum = 0;
   let upcomingLessons = [];
 
   state.students.forEach(s => {
-    (s.homework || []).forEach(h => {
-      if (h.status === 'pending') totalHwPending++;
-    });
-    (s.payments || []).forEach(p => {
-      if (!p.paid) { totalUnpaid++; totalUnpaidSum += (Number(p.amount) || 0); }
-    });
+    // Задолженность не списывается при прекращении занятий.
+    (s.payments || []).forEach(p => { if (!p.paid) totalUnpaidSum += (Number(p.amount) || 0); });
+    if (isStudentInactive(s)) return;
+    (s.homework || []).forEach(h => { if (homeworkPercent(h) === 0) totalHwPending++; });
     (s.attendance || []).forEach(a => {
       if (a.date >= today) {
         upcomingLessons.push({ student: s, date: a.date, attId: a.id });
@@ -2624,6 +2842,7 @@ function renderDashboard() {
     });
   });
 
+  const upcomingCount = upcomingLessons.length;
   upcomingLessons.sort((a, b) => a.date.localeCompare(b.date));
   upcomingLessons = upcomingLessons.slice(0, 6);
 
@@ -2656,7 +2875,7 @@ function renderDashboard() {
 
   const financeHtml = unpaidByStudent.length ? unpaidByStudent.map(x => `
     <div class="dash-finance-row">
-      <span>${esc(x.s.name)}</span>
+      <span>${esc(x.s.name)}${isStudentInactive(x.s) ? ' <small class="student-state-badge">Неактивный</small>' : ''}</span>
       <span style="color:var(--red);font-weight:700">${x.sum.toLocaleString('ru-RU')} ₽ <span style="color:var(--muted);font-weight:500">(${x.count})</span></span>
     </div>
   `).join('') : `<div style="color:var(--muted);font-size:13px;padding:8px 0">Все занятия оплачены 🎉</div>`;
@@ -2667,15 +2886,15 @@ function renderDashboard() {
 
     <div class="dash-stats-row">
       <div class="dash-stat-card">
-        <div class="dash-stat-label">Учеников</div>
+        <div class="dash-stat-label">Активных учеников</div>
         <div class="dash-stat-value" style="color:var(--indigo)">${totalStudents}</div>
       </div>
       <div class="dash-stat-card">
         <div class="dash-stat-label">Занятий впереди</div>
-        <div class="dash-stat-value" style="color:var(--indigo)">${upcomingLessons.length ? state.students.reduce((a,s)=>a+(s.attendance||[]).filter(x=>x.date>=today).length,0) : 0}</div>
+        <div class="dash-stat-value" style="color:var(--indigo)">${upcomingCount}</div>
       </div>
       <div class="dash-stat-card">
-        <div class="dash-stat-label">ДЗ не сдано</div>
+        <div class="dash-stat-label">ДЗ не сделано</div>
         <div class="dash-stat-value" style="color:var(--amber)">${totalHwPending}</div>
       </div>
       <div class="dash-stat-card">
@@ -2812,17 +3031,97 @@ function formatRelativeDay(iso) {
 }
 
 // ─── MAIN ─────────────────────────────────────────────────────────────────────
+// ─── КОНТАКТЫ РОДИТЕЛЯ ─────────────────────────────────────────────────────────
+// Не меняем старые карточки при чтении. Значения — обычный текст, не ссылки.
+function parentContactEntries(s) { return Array.isArray(s.parentContacts) ? s.parentContacts : []; }
+function parentContactList(s, live = false, deleting = null) {
+  const rows = parentContactEntries(s).map((c, i) => {
+    if (!c || typeof c.value !== 'string') return '';
+    const label = typeof c.label === 'string' ? c.label : '';
+    return `<li class="pc-row" data-index="${i}"><div class="pc-copy"><b dir="auto">${esc(c.value)}</b>${label ? `<small dir="auto">${esc(label)}</small>` : ''}</div>${live ? `<div class="pc-actions">${deleting === c
+      ? `<span>Удалить контакт?</span><button type="button" data-pc="keep">Отмена</button><button type="button" data-pc="confirm" class="pc-danger">Удалить</button>`
+      : `<button type="button" data-pc="edit" aria-label="Изменить контакт ${i+1}">Изменить</button><button type="button" data-pc="remove" aria-label="Удалить контакт ${i+1}" title="Удалить контакт" class="pc-remove">×</button>`}</div>` : ''}</li>`;
+  }).join('');
+  return rows || '<li class="pc-empty">Пока нет контактов.</li>';
+}
+function parentContactsHtml(s, fallback = false) {
+  return `<details class="parent-contacts"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="3"/><path d="M3 7h3m-3 5h3m-3 5h3"/><circle cx="12.5" cy="9.5" r="2"/><path d="M9 16c.8-3 6.2-3 7 0"/></svg>Контакты родителя<span class="pc-chevron" aria-hidden="true">⌄</span></summary>
+    <div class="pc-panel"><ul class="pc-list" aria-label="Сохранённые контакты">${parentContactList(s)}</ul>
+      <div class="pc-fields" role="group" aria-label="Данные контакта">
+        <label>Контакт<input class="pc-value" type="text" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Номер, @ник, почта…"></label>
+        <label>Подпись <span>· необязательно</span><input class="pc-label" type="text" dir="auto" autocomplete="off" placeholder="Например, мама"></label>
+      </div>
+      <div class="pc-tools" hidden><button type="button" class="pc-primary" data-pc="save">Добавить контакт</button><button type="button" data-pc="cancel" hidden>Отмена</button><span class="pc-status" role="status"></span></div>
+      <p class="pc-help">Контакты не попадают в отчёты.</p>${fallback ? '<p class="pc-static">В просмотре без скриптов можно попробовать ввод в полях. Изменения не сохраняются.</p>' : ''}
+    </div></details>`;
+}
+function bindParentContacts(box, s, isCurrent, saveContacts) {
+  const get = sel => box.querySelector(sel), list = get('.pc-list'), value = get('.pc-value'), label = get('.pc-label');
+  const primary = get('[data-pc="save"]'), cancel = get('[data-pc="cancel"]'), status = get('.pc-status');
+  let editing = null, deleting = null;
+  const draw = () => { list.innerHTML = parentContactList(s, true, deleting); };
+  function endEdit() {
+    editing = null; value.value = ''; label.value = ''; value.removeAttribute('aria-invalid');
+    primary.textContent = 'Добавить контакт'; cancel.hidden = true;
+  }
+  function commit() {
+    if (!box.isConnected || !isCurrent()) return;
+    const v = value.value.trim(), l = label.value.trim(), entries = parentContactEntries(s);
+    if (!v) { value.setAttribute('aria-invalid','true'); status.textContent = 'Введите контакт. Подпись можно оставить пустой.'; value.focus(); return; }
+    if (editing) {
+      if (!entries.includes(editing)) return;
+      if (editing.value !== v || (editing.label || '') !== l) {
+        editing.value = v; editing.label = l; saveContacts();
+      }
+      status.textContent = 'Изменения сохранены.';
+    } else {
+      if (!Array.isArray(s.parentContacts)) s.parentContacts = [];
+      s.parentContacts.push({value:v, label:l}); saveContacts(); status.textContent = 'Контакт добавлен.';
+    }
+    deleting = null; endEdit(); draw(); value.focus();
+  }
+  box.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-pc]');
+    if (!btn || !box.contains(btn) || !box.isConnected || !isCurrent()) return;
+    const action = btn.dataset.pc, row = btn.closest('.pc-row'), entries = parentContactEntries(s);
+    const index = row ? Number(row.dataset.index) : -1, entry = entries[index];
+    if (action === 'save') { commit(); return; }
+    if (action === 'cancel') { endEdit(); status.textContent = 'Изменения отменены.'; value.focus(); return; }
+    if (!entry) return;
+    if (action === 'edit') {
+      editing = entry; deleting = null; draw(); value.value = entry.value; label.value = entry.label || '';
+      value.removeAttribute('aria-invalid'); primary.textContent = 'Сохранить'; cancel.hidden = false;
+      status.textContent = 'Редактирование контакта.'; value.focus();
+    } else if (action === 'remove' || action === 'keep') {
+      deleting = action === 'remove' ? entry : null; draw();
+      list.querySelector(`[data-index="${index}"] [data-pc="${deleting ? 'keep' : 'remove'}"]`).focus();
+    } else if (action === 'confirm' && deleting === entry) {
+      entries.splice(index,1); if (editing === entry) endEdit(); deleting = null; saveContacts(); draw();
+      status.textContent = 'Контакт удалён.'; value.focus();
+    }
+  });
+  box.addEventListener('input', e => { if (e.target === value || e.target === label) { value.removeAttribute('aria-invalid'); status.textContent = ''; } });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && (e.target === value || e.target === label)) { e.preventDefault(); commit(); }
+  });
+  box.pcOwner = s; get('.pc-tools').hidden = false;
+  const note = get('.pc-static'); if (note) note.hidden = true;
+  draw();
+}
+// ─── КОНЕЦ КОНТАКТОВ РОДИТЕЛЯ ──────────────────────────────────────────────────
+
 function renderMain() {
   const s = state.students.find(x => x.id === state.activeId);
   if (!s) return;
   const main = document.getElementById('mainContent');
 
+  const oldContacts = main.querySelector('.parent-contacts');
   const topicsDone = s.topics.filter(t => t.done).length;
   const today = todayStr();
   const pastAtt    = s.attendance.filter(a => a.date <= today);
   const attPresent = pastAtt.filter(a => a.present).length;
   const attPlanned = s.attendance.filter(a => a.date > today).length;
-  const hwDone = s.homework.filter(h => h.status === 'done').length;
+  const hw = homeworkTotals(s.homework || []);
 
   const sch = s.schedule || {};
   // Normalize: support both old format {days,time} and new {slots:[{day,time}]}
@@ -2837,14 +3136,20 @@ function renderMain() {
       <div class="student-header-info">
         <h1>${esc(s.name)}</h1>
         <span class="subject-badge">${esc(s.subject)}</span>
+        <span id="studentStateBadge" class="student-state-badge" hidden>Неактивный</span>
       </div>
       <div class="student-header-actions">
         <button class="btn-export" onclick="openReportModal('${s.id}')">📄 Отчёт</button>
         <button class="btn-edit-student" onclick="openEditStudentModal()">✏ Редактировать</button>
-        <button class="btn-delete-student" onclick="deleteStudent()">✕</button>
+        <button type="button" id="studentActivityBtn" class="btn-student-activity" data-student-id="${esc(s.id)}" onclick="toggleStudentActivity(this)">В неактивные</button>
+        <button class="btn-delete-student" title="Удалить ученика и его данные" aria-label="Удалить ученика и его данные" onclick="deleteStudent()">✕</button>
       </div>
+      <span id="studentActivityNotice" class="status-sr-only" role="status" aria-live="polite"></span>
     </div>
 
+    <div class="pc-mount"></div>
+    ${JOURNAL_MODE === 'preview' ? `<div class="preview-guide"><strong>Попробуйте добавить контакт родителя</strong>
+      Откройте «Контакты родителя» под именем ученика. Можно добавить номер, ник или любой другой текст — с подписью или без. <small>В этом примере все записи вымышлены.</small></div>` : ''}
     <div class="schedule-block" style="margin-bottom:20px">
       <div class="schedule-icon">📅</div>
       <div class="schedule-body">
@@ -2852,6 +3157,7 @@ function renderMain() {
         ${scheduleText
           ? `<div class="schedule-text" id="scheduleDisplay">${esc(scheduleText)}</div>`
           : `<div class="schedule-empty" id="scheduleDisplay">Расписание не задано — нажмите ✏ чтобы добавить</div>`}
+        <p id="schedulePausedNote" class="schedule-paused-note" hidden>Занятия скрыты из общего расписания. При возвращении ученика его часы появятся снова.</p>
       </div>
       <button class="schedule-edit-btn" onclick="toggleScheduleEditor()" title="Изменить расписание">✏</button>
     </div>
@@ -2871,9 +3177,9 @@ function renderMain() {
         <div class="stat-sub">${pastAtt.length ? Math.round(attPresent/pastAtt.length*100) : 0}% занятий${attPlanned ? ` · <span style="color:var(--indigo)">${attPlanned} план.</span>` : ''}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Домашние задания</div>
-        <div class="stat-value" style="color:var(--amber)">${hwDone}/${s.homework.length}</div>
-        <div class="stat-sub">${s.homework.length ? Math.round(hwDone/s.homework.length*100) : 0}% выполнено</div>
+        <div class="stat-label">ДЗ сделано полностью</div>
+        <div class="stat-value" id="hwFullCount" style="color:var(--amber)">${hw.full}/${hw.count}</div>
+        <div class="stat-sub" id="hwAverage">${hw.count ? `В среднем: ${hw.average}%` : 'Пока нет заданий'}</div>
       </div>
     </div>
 
@@ -2909,6 +3215,47 @@ function renderMain() {
       ${renderLinksPanel(s)}
     </div>
   `;
+  const slot = main.querySelector('.pc-mount');
+  // Сохраняем раскрытый раздел и незавершённый ввод при перерисовке этой же карточки,
+  // но не переносим их к другому ученику или в данные, только что загруженные из копии.
+  if (oldContacts && oldContacts.pcOwner === s) slot.replaceWith(oldContacts);
+  else {
+    slot.innerHTML = parentContactsHtml(s);
+    const panel = slot.firstElementChild; slot.replaceWith(panel);
+    bindParentContacts(panel, s, () => state.view === 'student' && getActive() === s, save);
+  }
+  refreshStudentActivity(s);
+  bindHomeworkControls(document.getElementById('hwList'), id =>
+    state.view === 'student' && getActive() === s && (s.homework || []).find(h => String(h.id) === id), (h, box) => {
+    const p = homeworkPercent(h), row = box.closest('.hw-row');
+    row.classList.toggle('status-done', p === 100);
+    const late = row.querySelector('.hw-late');
+    if (late) late.hidden = p > 0 || h.due >= todayStr();
+    const hw = homeworkTotals(s.homework);
+    document.getElementById('hwFullCount').textContent = `${hw.full}/${hw.count}`;
+    document.getElementById('hwAverage').textContent = `В среднем: ${hw.average}%`;
+    save(); // только изменённая отметка; DOM не пересоздаём, черновик и фото остаются на месте
+  });
+}
+
+function refreshStudentActivity(s) {
+  const paused = isStudentInactive(s), btn = document.getElementById('studentActivityBtn');
+  btn.closest('.student-header').classList.toggle('is-inactive', paused);
+  btn.textContent = paused ? 'Вернуть в активные' : 'В неактивные';
+  btn.title = paused ? 'Вернуть ученика в основной список и показать его занятия в расписании' : 'Скрыть занятия из расписания, сохранив всю карточку ученика';
+  document.getElementById('studentStateBadge').hidden = !paused;
+  document.getElementById('schedulePausedNote').hidden = !paused;
+}
+
+function toggleStudentActivity(btn) {
+  const s = getActive();
+  if (!s || state.view !== 'student' || s.id !== btn.dataset.studentId) return;
+  s.inactive = !isStudentInactive(s); // только флаг: не меняем ID, цвет, слоты, занятия и историю
+  save(); renderSidebar(); refreshStudentActivity(s);
+  // Не перерисовываем вкладки: открытый отчёт и незаконченный ввод не теряются.
+  document.getElementById('studentActivityNotice').textContent = s.name + (s.inactive
+    ? ': в списке неактивных. Занятия скрыты из расписания.'
+    : ': снова в основном списке. Расписание восстановлено.');
 }
 
 function switchTab(tab) {
@@ -2954,7 +3301,17 @@ function renderTopicsPanel(s) {
     }
 
     return `
-      <div class="topic-row ${t.done?'done':''}" id="trow-${t.id}" onclick="toggleTopic('${t.id}')">
+      <div class="topic-row ${t.done?'done':''}" id="trow-${t.id}" data-topic-id="${esc(t.id)}" onclick="toggleTopic('${t.id}')">
+        <button type="button" class="topic-grip" ${s.topics.length < 2 ? 'disabled' : ''}
+          aria-label="Переместить тему: ${esc(t.text)}" aria-expanded="false"
+          title="Потяните за точки или нажмите, чтобы выбрать позицию. С клавиатуры — стрелки ↑ и ↓."
+          onpointerdown="topicOrder.start(event,this)" onclick="topicOrder.click(event,this)" onkeydown="topicOrder.key(event,this)">
+          <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true" focusable="false">
+            <circle cx="3" cy="3" r="1.65"/><circle cx="9" cy="3" r="1.65"/>
+            <circle cx="3" cy="9" r="1.65"/><circle cx="9" cy="9" r="1.65"/>
+            <circle cx="3" cy="15" r="1.65"/><circle cx="9" cy="15" r="1.65"/>
+          </svg>
+        </button>
         <div class="topic-check"></div>
         <span class="topic-text" id="ttxt-${t.id}">${esc(t.text)}</span>
         <div class="topic-date-wrap" id="tdw-${t.id}">
@@ -2997,8 +3354,12 @@ function renderTopicsPanel(s) {
     </div>
 
     <div class="section-card">
-      <div class="section-head"><h2>Список тем</h2></div>
-      <div class="topics-list">
+      ${JOURNAL_MODE === 'preview' ? `<div class="preview-guide" id="previewTopicsNote">
+        <strong>Попробуйте отложить тему</strong>Перетащите тему за шесть точек слева или нажмите на них и выберите «В конец».
+        <small>Это вымышленный ученик. Изменения действуют до закрытия или перезагрузки примера.</small></div>` : ''}
+      <div class="section-head"><h2>Список тем</h2>${s.topics.length > 1 ? '<span class="topic-order-hint">Потяните за точки слева, чтобы изменить порядок</span>' : ''}</div>
+      <div class="topic-order-status" id="topicOrderStatus" role="status" aria-atomic="true"></div>
+      <div class="topics-list" id="topicOrderList" data-student-id="${esc(s.id)}">
         ${items || '<div class="empty-state"><div class="icon">📋</div><p>Темы пока не добавлены</p></div>'}
       </div>
       <div class="add-row" style="align-items:center;flex-wrap:wrap;gap:8px">
@@ -3010,6 +3371,183 @@ function renderTopicsPanel(s) {
       </div>
     </div>`;
 }
+
+// Порядок тем — это порядок объектов в student.topics. При переносе меняется только он.
+const topicOrder = (() => {
+  let drag = null, menu = null, ignoreClickId = null;
+
+  function context(grip) {
+    const row = grip.closest('.topic-row'), list = row && row.parentElement, student = getActive();
+    if (!student || !list || list.id !== 'topicOrderList' || list.dataset.studentId !== student.id) return null;
+    return { grip, row, list, student };
+  }
+  function current(c) {
+    return c.row.isConnected && c.row.parentElement === c.list && getActive() === c.student &&
+      state.view === 'student' && activeTab === 'topics' && c.list.getClientRects().length > 0;
+  }
+  const indexOf = c => c.student.topics.findIndex(t => t.id === c.row.dataset.topicId);
+  const siblings = c => Array.from(c.list.children).filter(r => r !== c.row && r.classList.contains('topic-row'));
+
+  function move(c, to, follow) {
+    if (!current(c)) return;
+    const topics = c.student.topics, from = indexOf(c);
+    if (from < 0 || !Number.isInteger(to) || to < 0 || to >= topics.length || from === to) return;
+    const before = siblings(c)[to] || null;
+    const [topic] = topics.splice(from, 1);
+    topics.splice(to, 0, topic); // тот же объект: даты, текст, done и prevDoneDate сохраняются
+    save();                      // один раз, только при реальной перестановке
+    c.list.insertBefore(c.row, before); // не перерисовываем карточку и не теряем черновик новой темы
+    c.grip.focus({preventScroll:true});
+    if (follow) c.row.scrollIntoView({block:'nearest', inline:'nearest'});
+    const status = document.getElementById('topicOrderStatus');
+    if (status) status.textContent = `Тема «${topic.text}» перемещена на место ${to + 1} из ${topics.length}.`;
+  }
+
+  function closeMenu(focus = false) {
+    if (!menu) return;
+    const m = menu; menu = null;
+    m.box.remove(); m.row.classList.remove('topic-menu-open');
+    m.grip.setAttribute('aria-expanded', 'false');
+    if (focus && m.grip.isConnected) m.grip.focus({preventScroll:true});
+  }
+  function toggleMenu(grip, keyboard) {
+    const wasOpen = menu && menu.grip === grip;
+    closeMenu();
+    const c = context(grip);
+    if (wasOpen || !c || !current(c) || c.student.topics.length < 2) return;
+    const box = document.createElement('div'), i = indexOf(c), last = c.student.topics.length - 1;
+    box.className = 'topic-order-menu'; box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Перемещение темы');
+    box.onclick = ev => ev.stopPropagation();
+    for (const [label, to] of [['↑ Выше', i-1], ['↓ Ниже', i+1], ['В конец', last]]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.disabled = to < 0 || to > last || to === i;
+      b.onclick = ev => { ev.stopPropagation(); closeMenu(); move(c, to, ev.detail === 0); };
+      box.appendChild(b);
+    }
+    menu = {...c, box}; grip.setAttribute('aria-expanded', 'true');
+    c.row.classList.add('topic-menu-open'); c.row.appendChild(box);
+    if (box.getBoundingClientRect().bottom > innerHeight - document.getElementById('bottomNav').offsetHeight - 4)
+      box.classList.add('above');
+    if (keyboard) box.querySelector('button:not(:disabled)').focus({preventScroll:true});
+  }
+  function click(e, grip) {
+    e.stopPropagation(); // активация с клавиатуры или через вспомогательные технологии
+    toggleMenu(grip, !e.pointerType && e.detail === 0);
+  }
+  function key(e, grip) {
+    if (drag || e.altKey || e.ctrlKey || e.metaKey || !['ArrowUp','ArrowDown','Home','End'].includes(e.key)) return;
+    const c = context(grip); if (!c) return;
+    e.preventDefault(); e.stopPropagation(); closeMenu();
+    const i = indexOf(c);
+    move(c, {ArrowUp:i-1, ArrowDown:i+1, Home:0, End:c.student.topics.length-1}[e.key], true);
+  }
+
+  function mark(d, row, side) {
+    if (row === d.marked && side === d.side) return;
+    if (d.marked) d.marked.classList.remove(d.side);
+    d.marked = row; d.side = side;
+    if (row) row.classList.add(side);
+  }
+  function paint(d, autoScroll) {
+    if (!current(d)) { finish(false, true); return; }
+    let rect = d.list.getBoundingClientRect();
+    const inX = d.x >= rect.left - 10 && d.x <= rect.right + 10;
+    const bottom = innerHeight - d.bottomBar;
+    // Пока палец держится у края, прокручиваем и пересчитываем место вставки, даже без pointermove.
+    if (autoScroll && inX) {
+      let dy = 0;
+      if (d.y < d.topBar + 46 && rect.top < d.topBar)
+        dy = -Math.min(16, (d.topBar + 46 - d.y) / 3, d.topBar - rect.top);
+      else if (d.y > bottom - 46 && rect.bottom > bottom)
+        dy = Math.min(16, (d.y - bottom + 46) / 3, rect.bottom - bottom);
+      if (dy) { window.scrollBy(0, Math.sign(dy) * Math.ceil(Math.abs(dy))); rect = d.list.getBoundingClientRect(); }
+    }
+    if (d.x === d.lastX && d.y === d.lastY && rect.top === d.lastTop) return;
+    d.lastX = d.x; d.lastY = d.y; d.lastTop = rect.top;
+    const x = Math.max(8, Math.min(innerWidth - d.width - 8, d.x + 14));
+    const y = Math.max(8, Math.min(innerHeight - d.height - 8, d.y - d.height - 10));
+    d.preview.style.transform = `translate(${x}px,${y}px)`;
+    d.to = null;
+    if (!inX || d.y < Math.max(0, rect.top - 12) || d.y > Math.min(innerHeight, rect.bottom + 12)) {
+      mark(d, null, null); return;
+    }
+    const before = d.others.findIndex((r, i) => {
+      const b = r.getBoundingClientRect();
+      return d.y < b.top + b.height / 2 + (i < d.from ? 1 : 0);
+    });
+    d.to = before < 0 ? d.others.length : before;
+    mark(d, before < 0 ? d.others[d.others.length - 1] : d.others[before], before < 0 ? 'topic-after' : 'topic-before');
+  }
+  function frame() {
+    const d = drag; if (!d || !d.active) return;
+    paint(d, true);
+    if (drag === d) d.frame = requestAnimationFrame(frame);
+  }
+  function start(e, grip) {
+    if (drag || grip.disabled || !e.isPrimary || e.button !== 0) return;
+    const c = context(grip); if (!c || !current(c) || c.student.topics.length < 2) return;
+    e.stopPropagation(); e.preventDefault();
+    drag = {...c, pid:e.pointerId, x0:e.clientX, y0:e.clientY, active:false};
+    // Захват оставляет жест на ручке, даже когда курсор или палец уходит с неё.
+    try { grip.setPointerCapture(e.pointerId); } catch (_) { /* остаются обработчики document */ }
+  }
+  function finish(apply, suppress = false) {
+    const d = drag; if (!d) return;
+    drag = null;
+    if (d.active || suppress) ignoreClickId = d.pid;
+    if (d.active) {
+      cancelAnimationFrame(d.frame); mark(d, null, null); d.preview.remove();
+      d.row.classList.remove('topic-source'); d.list.classList.remove('topic-order-active');
+    }
+    if (d.grip.hasPointerCapture(d.pid)) d.grip.releasePointerCapture(d.pid);
+    if (apply && d.active && d.to !== null) move(d, d.to, false);
+  }
+  document.addEventListener('pointermove', e => {
+    const d = drag; if (!d || e.pointerId !== d.pid) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (d.active || Math.hypot(d.x - d.x0, d.y - d.y0) < 5) return;
+    if (!current(d)) { finish(false, true); return; }
+    closeMenu(); d.active = true; d.from = indexOf(d); d.others = siblings(d);
+    d.preview = document.createElement('div'); d.preview.className = 'topic-drag-preview';
+    d.preview.setAttribute('aria-hidden', 'true'); d.preview.textContent = d.student.topics[d.from].text;
+    document.body.appendChild(d.preview); d.width = d.preview.offsetWidth; d.height = d.preview.offsetHeight;
+    d.topBar = document.querySelector('header').offsetHeight + document.querySelector('.tabs').offsetHeight;
+    d.bottomBar = document.getElementById('bottomNav').offsetHeight;
+    d.row.classList.add('topic-source'); d.list.classList.add('topic-order-active'); frame();
+  });
+  document.addEventListener('pointerup', e => {
+    const d = drag; if (!d || e.pointerId !== d.pid) return;
+    if (!d.active) {
+      const r = d.grip.getBoundingClientRect();
+      const tapped = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      // На телефоне после перетаскивания браузер иногда не генерирует click при следующем тапе.
+      finish(false, true);
+      if (tapped && current(d)) toggleMenu(d.grip, false);
+      return;
+    }
+    d.x = e.clientX; d.y = e.clientY; paint(d, false); finish(true);
+  });
+  const cancelPointer = e => { if (drag && drag.pid === e.pointerId) finish(false, true); };
+  document.addEventListener('pointercancel', cancelPointer);
+  document.addEventListener('lostpointercapture', cancelPointer);
+  const outsideMenu = e => { if (menu && !menu.box.contains(e.target) && !menu.grip.contains(e.target)) closeMenu(); };
+  document.addEventListener('focusin', outsideMenu);
+  document.addEventListener('pointerdown', e => { ignoreClickId = null; outsideMenu(e); }, true);
+  // Некоторые браузеры посылают click после drop; не даём ему переключить отметку строки.
+  document.addEventListener('click', e => {
+    if (ignoreClickId !== null && (e.pointerId === ignoreClickId || e.detail > 0 || e.pointerType)) {
+      ignoreClickId = null; e.preventDefault(); e.stopImmediatePropagation();
+    }
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && (drag || menu)) { e.preventDefault(); finish(false, true); closeMenu(true); }
+  });
+  const cancel = () => { finish(false, true); closeMenu(); };
+  window.addEventListener('blur', cancel);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
+  return {start, click, key};
+})();
 
 function toggleTopic(id) {
   const s = getActive();
@@ -3366,27 +3904,98 @@ function saveSessionNote(attId) {
 }
 
 // ─── HOMEWORK ─────────────────────────────────────────────────────────────────
+// ─── ВЫПОЛНЕНИЕ ДЗ: общие правила карточки, отчёта и автономного примера ───────
+function homeworkPercent(h) {
+  // Старые отметки читаем без миграции и записи: «сдано» = 100%, иначе 0%.
+  if (h.status !== 'done') return 0;
+  const p = h.completionPercent;
+  return Number.isInteger(p) && p >= 0 && p <= 100 ? p : 100;
+}
+function homeworkTotals(tasks) {
+  const values = tasks.map(homeworkPercent), n = values.length;
+  return {full: values.filter(p => p === 100).length, count: n,
+    average: n ? Math.round(values.reduce((sum,p) => sum + p, 0) / n) : 0};
+}
+function homeworkControl(h, prefix) {
+  const p = homeworkPercent(h), name = esc(prefix + '-' + h.id), task = esc(h.text);
+  return `<div class="hw-control" role="group" aria-label="Выполнение задания: ${task}" data-hw-id="${esc(h.id)}">
+    <input class="hw-choice" type="radio" id="${name}-no" name="${name}" value="pending"${p === 0 ? ' checked' : ''}><label for="${name}-no">Не сделано</label>
+    <input class="hw-choice" type="radio" id="${name}-yes" name="${name}" value="done"${p > 0 ? ' checked' : ''}><label for="${name}-yes">Сделано</label>
+    <span class="hw-zero">0%</span><label class="hw-value"><input class="hw-pct" type="number" inputmode="numeric" min="0" max="100" step="1" required value="${p || 100}" aria-label="Процент выполнения: ${task}" title="Целое число от 0 до 100"><span aria-hidden="true">%</span></label>
+    <span class="hw-feedback" role="status"></span></div>`;
+}
+function bindHomeworkControls(root, findTask, afterChange) {
+  function commit(el) {
+    const box = el.closest('.hw-control');
+    if (!box || !root.contains(box)) return;
+    const h = findTask(box.dataset.hwId);
+    if (!h) return;
+    const field = box.querySelector('.hw-pct'), error = box.querySelector('.hw-feedback');
+    const old = homeworkPercent(h);
+    let p;
+    if (el === field) {
+      if (!box.querySelector('[value="done"]').checked) return;
+      p = field.valueAsNumber;
+      if (!Number.isInteger(p) || p < 0 || p > 100 || !field.validity.valid) {
+        field.value = String(old || 100);
+        error.textContent = 'Нужно целое число от 0 до 100. Оставлено ' + old + '%.';
+        return;
+      }
+    } else if (el.classList.contains('hw-choice') && el.checked) {
+      p = el.value === 'done' ? (old || 100) : 0;
+    } else return;
+    error.textContent = '';
+    box.querySelector('[value="pending"]').checked = p === 0;
+    box.querySelector('[value="done"]').checked = p > 0;
+    field.value = String(p || 100);  // при следующем выборе «Сделано» предлагаем 100%
+    if (p === old) return;
+    h.completionPercent = p;
+    h.status = p === 0 ? 'pending' : 'done';
+    afterChange(h, box);
+  }
+  root.addEventListener('change', e => commit(e.target));
+  root.addEventListener('input', e => {
+    if (e.target.matches('.hw-pct')) e.target.closest('.hw-control').querySelector('.hw-feedback').textContent = '';
+  });
+  root.addEventListener('keydown', e => {
+    if (!e.target.matches('.hw-pct') || e.key !== 'Enter') return;
+    e.preventDefault();
+    const box = e.target.closest('.hw-control');
+    commit(e.target);
+    if (box.querySelector('[value="pending"]').checked) box.querySelector('[value="pending"]').focus();
+  });
+}
+// ─── КОНЕЦ ОБЩИХ ПРАВИЛ ДЗ ─────────────────────────────────────────────────────
+
+// Числовое поле фиксируется при Enter или уходе с него; также перед закрытием вкладки.
+function finishHomeworkEdit() {
+  const el = document.activeElement;
+  if (el && el.matches('#hwList .hw-pct')) el.dispatchEvent(new Event('change', {bubbles:true}));
+}
+
 function renderHomeworkPanel(s) {
   const today = todayStr();
-  const items = s.homework.map(h => {
-    let status = h.status;
-    if (status === 'pending' && h.due && h.due < today) status = 'overdue';
-    const label = status === 'done' ? 'Выполнено' : status === 'overdue' ? 'Просрочено' : 'Не сдано';
+  const items = (s.homework || []).map(h => {
+    const p = homeworkPercent(h);
     const images = (h.images || []);
     const thumbs = images.map((src, i) => `
       <div class="hw-thumb-wrap">
-        <img class="hw-thumb" src="${src}" alt="фото ${i+1}" onclick="openLightbox('${h.id}',${i})">
-        <button class="hw-thumb-del" title="Удалить фото" onclick="removeHWImage('${h.id}',${i})">×</button>
+        <img class="hw-thumb" src="${esc(src)}" alt="фото ${i+1}" onclick="openLightbox(this.closest('.hw-row').dataset.hwId,${i})">
+        <button class="hw-thumb-del" title="Удалить фото" onclick="removeHWImage(this.closest('.hw-row').dataset.hwId,${i})">×</button>
       </div>`).join('');
 
     return `
-      <div class="hw-row status-${status}">
+      <div class="hw-row${p === 100 ? ' status-done' : ''}" data-hw-id="${esc(h.id)}">
         <div class="hw-main-line">
-          <button class="hw-badge ${status}" onclick="cycleHW('${h.id}')">${label}</button>
           <span class="hw-text">${esc(h.text)}</span>
-          ${h.due ? `<span class="hw-due">до ${formatDate(h.due)}</span>` : ''}
-          <button class="btn-attach" title="Прикрепить фото" onclick="triggerHWImageUpload('${h.id}')">📎 Фото</button>
-          <button class="btn-remove-item" onclick="removeHW('${h.id}')">×</button>
+          <button class="btn-remove-item" title="Удалить задание" aria-label="Удалить задание: ${esc(h.text)}" onclick="removeHW(this.closest('.hw-row').dataset.hwId)">×</button>
+        </div>
+        <div class="hw-actions">
+          ${homeworkControl(h, 'hw')}
+          <div class="hw-meta">
+            ${h.due ? `<span class="hw-due">до ${esc(formatDate(h.due))}<span class="hw-late"${p === 0 && h.due < today ? '' : ' hidden'}>Просрочено</span></span>` : ''}
+            <button class="btn-attach" title="Прикрепить фото" onclick="triggerHWImageUpload(this.closest('.hw-row').dataset.hwId)">📎 Фото</button>
+          </div>
         </div>
         ${images.length ? `<div class="hw-images">${thumbs}</div>` : ''}
       </div>`;
@@ -3395,6 +4004,7 @@ function renderHomeworkPanel(s) {
   return `
     <div class="section-card">
       <div class="section-head"><h2>Домашние задания</h2></div>
+      <p class="hw-help">Если сделана часть задания, выберите «Сделано» и укажите процент. Для целиком выполненного оставьте 100%.</p>
       <div class="topics-list" id="hwList">
         ${items || '<div class="empty-state"><div class="icon">✏️</div><p>Заданий пока нет</p></div>'}
       </div>
@@ -3510,12 +4120,6 @@ function closeLightbox() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 
-function cycleHW(id) {
-  const s = getActive();
-  const h = s.homework.find(x => x.id === id);
-  h.status = h.status === 'pending' ? 'done' : 'pending';
-  save(); renderSidebar(); renderMain();
-}
 function removeHW(id) {
   const s = getActive();
   s.homework = s.homework.filter(x => x.id !== id);
@@ -3528,7 +4132,7 @@ function addHW() {
   if (!text) return;
   const images = [..._pendingNewImages];
   _pendingNewImages = [];
-  getActive().homework.push({ id: uid(), text, due: due.value, status: 'pending', images });
+  getActive().homework.push({ id: uid(), text, due: due.value, status: 'pending', completionPercent: 0, images });
   save(); renderSidebar(); renderMain();
   setTimeout(() => { const el = document.getElementById('newHWInput'); if(el) el.focus(); }, 50);
 }
@@ -4171,7 +4775,7 @@ function saveStudent() {
     s.name = name; s.subject = subject; s.color = selectedColor;
   } else {
     const s = {
-      id: uid(), name, subject, color: selectedColor,
+      id: uid(), name, subject, color: selectedColor, inactive: false,
       topics: [], attendance: [], homework: [], boardUrl: '', links: [],
       hourlyRate: 1500, payments: [], mistakes: [], results: [], schedule: { slots: [] }
     };
@@ -4218,120 +4822,172 @@ function confirmDeleteStudent() {
 }
 
 // ─── PARENT REPORT EXPORT ─────────────────────────────────────────────────────
-function exportStudentReport(studentId, dateFrom, dateTo) {
-  const s = state.students.find(x => x.id === studentId);
-  if (!s) return;
+const PARENT_REPORT_SECTIONS = Object.freeze({
+  topics: 'Темы', attendance: 'Посещаемость', homework: 'Домашние задания',
+  finance: 'Оплата и задолженность', mistakes: 'Типовые ошибки'
+});
 
+// Собираем документ только из выбранных данных. У отключённого раздела нет
+// ни таблицы, ни карточки с итогом, ни спрятанного содержимого в исходнике файла.
+function buildParentReportHtml(s, dateFrom, dateTo, sections = Object.keys(PARENT_REPORT_SECTIONS)) {
+  const selected = new Set(sections), stats = [], blocks = [];
   const today = todayStr();
-  const from = dateFrom || '0000-00-00';
-  const to   = dateTo   || '9999-99-99';
-  const inRange = d => !d || (d >= from && d <= to);
-  const periodLabel = reportPeriodLabel(dateFrom, dateTo);
-  const topicsF = s.topics.filter(t => inRange(t.done ? (t.doneDate || t.planDate) : t.planDate));
-  const topicsDone = topicsF.filter(t => t.done).length;
-  const topicsTotal = topicsF.length;
-  const pastAtt = s.attendance.filter(a => a.date <= today && a.date >= from && a.date <= to);
-  const attPresent = pastAtt.filter(a => a.present).length;
-  const hwF = s.homework.filter(h => inRange(h.due));
-  const hwDone = hwF.filter(h => h.status === 'done').length;
-  const hwTotal = hwF.length;
-  const mistakesF = (s.mistakes || []).filter(m => inRange(m.date));
-  const unpaidSum = (s.payments || []).filter(p => !p.paid && inRange(p.date)).reduce((a, p) => a + (Number(p.amount) || 0), 0);
+  // Сохраняем правила прежнего отчёта: записи без заданного срока не теряются,
+  // обе границы включительны, в посещаемости учитываются только прошедшие занятия и сегодня.
+  const inRange = d => !d || ((!dateFrom || d >= dateFrom) && (!dateTo || d <= dateTo));
+  const date = d => d ? formatDate(d) : '—';
+  const money = n => n.toLocaleString('ru-RU', {maximumFractionDigits: 2}) + ' ₽';
+  const amount = p => Number.isFinite(Number(p.amount)) ? Number(p.amount) : 0;
+  const latestFirst = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
+  const stat = (key, label, value, attention = false) => stats.push(
+    `<div class="stat${attention ? ' attention' : ''}" data-report-stat="${key}"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div></div>`);
+  const block = (key, contents) => blocks.push(
+    `<section data-report-section="${key}"><h2>${PARENT_REPORT_SECTIONS[key]}</h2>${contents}</section>`);
+  const empty = message => `<p class="empty">${esc(message)}</p>`;
+  const table = (headers, rows, noRows) => rows.length ?
+    `<table><thead><tr>${headers.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('') + '</tbody></table>' : empty(noRows);
 
-  const topicsListHtml = topicsF.map(t => `
-    <tr>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee">${esc(t.text)}</td>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:center">${t.done ? '✅ Пройдено' : '⏳ В планах'}</td>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:center;color:#888">${t.done && t.doneDate ? formatDate(t.doneDate) : (t.planDate ? formatDate(t.planDate) : '—')}</td>
-    </tr>`).join('');
+  if (selected.has('topics')) {
+    const topics = (s.topics || []).filter(t => inRange(t.done ? (t.doneDate || t.planDate) : t.planDate));
+    stat('topics', 'Темы пройдены', `${topics.filter(t => t.done).length}/${topics.length}`);
+    // Порядок остаётся таким, каким его задал репетитор в карточке.
+    block('topics', table(['Тема', 'Статус', 'Дата'], topics.map(t => [t.text, t.done ? '✓ Пройдено' : 'В планах',
+      date(t.done ? (t.doneDate || t.planDate) : t.planDate)]), 'За выбранный период тем нет.'));
+  }
+  if (selected.has('attendance')) {
+    const lessons = (s.attendance || []).filter(a => a.date && a.date <= today && inRange(a.date)).sort(latestFirst);
+    stat('attendance', 'Посещаемость', `${lessons.filter(a => a.present).length}/${lessons.length}`);
+    block('attendance', table(['Дата', 'Статус', 'Заметка'], lessons.map(a =>
+      [date(a.date), a.present ? 'Был на занятии' : 'Пропустил', a.note || '—']), 'За выбранный период записей о посещаемости нет.'));
+  }
+  if (selected.has('homework')) {
+    const tasks = (s.homework || []).filter(h => inRange(h.due));
+    const hw = homeworkTotals(tasks);
+    stat('homework', 'ДЗ сделано полностью', `${hw.full}/${hw.count}`);
+    block('homework', table(['Задание', 'Выполнение', 'Срок'], tasks.map(h => {
+      const p = homeworkPercent(h);
+      return [h.text, p > 0 ? `Сделано на ${p}%` : 'Не сделано · 0%',
+        date(h.due) + (p === 0 && h.due && h.due < today ? ' · Просрочено' : '')];
+    }),
+      'За выбранный период домашних заданий нет.'));
+  }
+  if (selected.has('finance')) {
+    const entries = (s.payments || []).filter(p => inRange(p.date)).sort(latestFirst);
+    if (entries.length) {
+      const paid = entries.reduce((sum, p) => sum + (p.paid ? amount(p) : 0), 0);
+      const debt = entries.reduce((sum, p) => sum + (p.paid ? 0 : amount(p)), 0);
+      stat('finance', 'Оплачено за период', money(paid));
+      stat('finance', 'Задолженность за период', money(debt), debt > 0);
+    }
+    block('finance', table(['Дата', 'Сумма', 'Статус'], entries.map(p =>
+      [date(p.date), money(amount(p)), p.paid ? 'Оплачено' : 'Не оплачено']), 'За выбранный период записей об оплате нет.'));
+  }
+  if (selected.has('mistakes')) {
+    const items = (s.mistakes || []).filter(m => inRange(m.date));
+    block('mistakes', items.length ? '<ul>' + items.map(m => `<li>${esc(m.text)}${m.date ? ` <small>(${esc(date(m.date))})</small>` : ''}</li>`).join('') + '</ul>' :
+      empty('За выбранный период типовые ошибки не отмечены.'));
+  }
+  if (!blocks.length) return ''; // явный пустой выбор не означает «включить всё»
 
-  const attListHtml = pastAtt.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(a => `
-    <tr>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee">${formatDate(a.date)}</td>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:center">${a.present ? '✅ Был на занятии' : '❌ Пропустил'}</td>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee;color:#888">${a.note ? esc(a.note) : '—'}</td>
-    </tr>`).join('');
-
-  const hwListHtml = hwF.map(h => `
-    <tr>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee">${esc(h.text)}</td>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:center">${h.status === 'done' ? '✅ Выполнено' : (h.due && h.due < today ? '⚠️ Просрочено' : '⏳ Не сдано')}</td>
-      <td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:center;color:#888">${h.due ? formatDate(h.due) : '—'}</td>
-    </tr>`).join('');
-
-  const mistakesHtml = mistakesF.map(m => `<li style="margin-bottom:6px">${esc(m.text)} <span style="color:#999;font-size:12px">(${formatDate(m.date)})</span></li>`).join('');
-
-  const reportHtml = `<!DOCTYPE html>
-<html lang="ru"><head><meta charset="UTF-8"><title>Отчёт — ${esc(s.name)}</title>
+  return `<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Отчёт — ${esc(s.name)}</title>
 <style>
-  body { font-family: -apple-system, 'Segoe UI', Arial, sans-serif; color:#3a2030; max-width:760px; margin:0 auto; padding:32px 24px; }
-  h1 { font-size:22px; margin-bottom:2px; }
-  .sub { color:#888; font-size:13px; margin-bottom:24px; }
-  .stats { display:flex; gap:16px; margin-bottom:28px; flex-wrap:wrap; }
-  .stat { flex:1; min-width:140px; background:#FBEEF4; border-radius:10px; padding:14px 16px; }
-  .stat .label { font-size:11px; color:#A0576E; text-transform:uppercase; font-weight:600; letter-spacing:.04em; }
-  .stat .value { font-size:22px; font-weight:800; margin-top:4px; }
-  h2 { font-size:16px; margin:28px 0 10px; border-bottom:2px solid #F2E3EB; padding-bottom:6px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th { text-align:left; font-size:11px; text-transform:uppercase; color:#999; padding:6px 10px; }
-  ul { font-size:13px; padding-left:20px; }
-  .footer { margin-top:32px; font-size:12px; color:#aaa; text-align:center; }
-  @media print { body { padding:0 8px; } }
-</style></head>
-<body>
-  <h1>Отчёт об успеваемости — ${esc(s.name)}</h1>
-  <div class="sub">${esc(s.subject)} · ${periodLabel} · сформировано ${formatDate(today)}</div>
-
-  <div class="stats">
-    <div class="stat"><div class="label">Темы пройдены</div><div class="value">${topicsDone}/${topicsTotal}</div></div>
-    <div class="stat"><div class="label">Посещаемость</div><div class="value">${attPresent}/${pastAtt.length}</div></div>
-    <div class="stat"><div class="label">ДЗ выполнено</div><div class="value">${hwDone}/${hwTotal}</div></div>
-    ${unpaidSum > 0 ? `<div class="stat" style="background:#FCF1F1"><div class="label" style="color:#C2548A">Задолженность</div><div class="value" style="color:#E08A8A">${unpaidSum.toLocaleString('ru-RU')} ₽</div></div>` : ''}
-  </div>
-
-  <h2>Программа обучения</h2>
-  <table><tr><th>Тема</th><th>Статус</th><th>Дата</th></tr>${topicsListHtml || '<tr><td colspan="3" style="color:#999;padding:8px 10px">Темы пока не добавлены</td></tr>'}</table>
-
-  <h2>Посещаемость</h2>
-  <table><tr><th>Дата</th><th>Статус</th><th>Заметка</th></tr>${attListHtml || '<tr><td colspan="3" style="color:#999;padding:8px 10px">Записей пока нет</td></tr>'}</table>
-
-  <h2>Домашние задания</h2>
-  <table><tr><th>Задание</th><th>Статус</th><th>Срок</th></tr>${hwListHtml || '<tr><td colspan="3" style="color:#999;padding:8px 10px">Заданий пока нет</td></tr>'}</table>
-
-  ${mistakesF.length ? `<h2>На что обратить внимание</h2><ul>${mistakesHtml}</ul>` : ''}
-
-  <div class="footer">Отчёт сформирован автоматически в журнале репетитора</div>
+  * { box-sizing:border-box; } body { font:14px/1.5 -apple-system,'Segoe UI',Arial,sans-serif; color:#3a2030; max-width:820px; margin:0 auto; padding:28px 24px; overflow-wrap:anywhere; }
+  h1 { font-size:23px; margin:0 0 3px; line-height:1.25; } .sub { color:#755f6c; font-size:13px; margin-bottom:22px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:9px; margin-bottom:24px; }
+  .stat { background:#fbf1f6; border-radius:10px; padding:11px 13px; } .stat .label { color:#85546d; font-size:12px; } .stat .value { font-weight:700; font-size:20px; } .attention { background:#fcf1f1; }
+  h2 { font-size:17px; margin:24px 0 8px; padding-bottom:5px; border-bottom:2px solid #f2e3eb; break-after:avoid; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } th,td { padding:7px 9px; text-align:left; vertical-align:top; border-bottom:1px solid #eee; } th { color:#755f6c; font-size:12px; }
+  ul { padding-left:20px; } li { margin-bottom:6px; } .empty,small { color:#755f6c; } .footer { margin-top:30px; font-size:12px; color:#786b72; text-align:center; }
+  @media(max-width:480px){body{padding:18px 12px}th,td{padding:6px 4px}} @media print { body { padding:0; max-width:none; } tr,.stat { break-inside:avoid; } thead { display:table-header-group; } }
+</style></head><body>
+  <h1>Отчёт по занятиям — ${esc(s.name)}</h1>
+  <div class="sub">${esc(s.subject)} · ${esc(reportPeriodLabel(dateFrom, dateTo))} · сформировано ${esc(date(today))}</div>
+  ${stats.length ? `<div class="stats">${stats.join('')}</div>` : ''}
+  ${blocks.join('\n')}
+  <div class="footer">Отчёт сформирован в журнале репетитора</div>
 </body></html>`;
-
-  const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Отчёт — ${s.name} — ${formatDate(today)}.html`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function exportStudentReport(studentId, dateFrom, dateTo, sections, previewOnly = false) {
+  const s = state.students.find(x => x.id === studentId); if (!s) return;
+  const html = buildParentReportHtml(s, dateFrom, dateTo, sections);
+  if (html) deliverReport(html, `Отчёт — ${s.name} — ${formatDate(todayStr())}.html`, previewOnly);
 }
 
 // ─── REPORT MODAL ─────────────────────────────────────────────────────────────
+let _reportOpener = null, _reviewedReport = null; // только на время открытого диалога, вне state
 function openReportModal(sid, mode) {
-  _reportStudentId = sid;
-  _reportMode = mode || 'general';
-  document.getElementById('reportModalTitle').textContent =
-    _reportMode === 'results' ? '📄 Отчёт по результатам' : '📄 Скачать отчёт';
-  document.getElementById('reportModalOverlay').classList.add('open');
+  const s = state.students.find(x => x.id === sid); if (!s) return;
+  _reportStudentId = sid; _reportMode = mode === 'results' ? 'results' : 'general';
+  _reportOpener = document.activeElement;
+  const general = _reportMode === 'general';
+  document.getElementById('reportContext').textContent = s.name + (s.subject ? ' · ' + s.subject : '');
+  document.getElementById('reportSections').hidden = !general;
+  // Это выбор для одного файла, а не постоянные настройки ученика/браузера.
+  document.getElementById('reportOptions').innerHTML = general ? Object.entries(PARENT_REPORT_SECTIONS).map(([id, label]) =>
+    `<label class="report-option"><input type="checkbox" name="reportSection" value="${id}" checked><span>${label}</span></label>`).join('') : '';
+  document.getElementById('reportPrimary').textContent = JOURNAL_MODE === 'preview' ? 'Посмотреть отчёт' : 'Скачать';
+  document.getElementById('reportInspect').hidden = !general || JOURNAL_MODE === 'preview';
   setReportPreset('all');
+  document.getElementById('reportModalOverlay').classList.add('open');
+  document.body.classList.add('report-open');
+  showReportSettings();
+}
+function selectedReportSections() {
+  return Array.from(document.querySelectorAll('#reportOptions input:checked'), el => el.value);
+}
+function updateReportSelection() {
+  const general = _reportMode === 'general', n = selectedReportSections().length;
+  const none = general && !n;
+  const status = document.getElementById('reportSelectionStatus');
+  status.textContent = general ? (none ? 'Выберите хотя бы один раздел.' : `Выбрано: ${n} из ${Object.keys(PARENT_REPORT_SECTIONS).length}`) : '';
+  status.classList.toggle('needs-choice', none);
+  document.getElementById('reportPrimary').disabled = none;
+  document.getElementById('reportInspect').disabled = none;
+  return !none;
+}
+function clearReportPaper() {
+  _reviewedReport = null;
+  document.getElementById('reportPaper').removeAttribute('srcdoc');
+}
+function showReportSettings() {
+  clearReportPaper();
+  document.getElementById('reportModalOverlay').classList.remove('reading');
+  document.getElementById('reportReview').hidden = true;
+  document.getElementById('reportSettings').hidden = false;
+  document.getElementById('reportModalTitle').textContent = _reportMode === 'results' ? 'Отчёт по результатам' : 'Отчёт родителям';
+  updateReportSelection();
+  document.querySelector('#reportModalOverlay .report-modal').scrollTop = 0;
+  document.getElementById('reportModalTitle').focus({preventScroll:true});
 }
 function closeReportModal() {
-  document.getElementById('reportModalOverlay').classList.remove('open');
+  const overlay = document.getElementById('reportModalOverlay');
+  overlay.classList.remove('open','reading'); document.body.classList.remove('report-open');
+  clearReportPaper();
+  _reportStudentId = null;
+  if (_reportOpener && _reportOpener.isConnected) _reportOpener.focus({preventScroll:true});
+  _reportOpener = null;
+}
+function handleReportKeys(e) {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (_reviewedReport) showReportSettings(); else closeReportModal(); return; }
+  if (e.key !== 'Tab') return;
+  const controls = Array.from(e.currentTarget.querySelectorAll('button:not(:disabled),input:not(:disabled),iframe'))
+    .filter(el => el.getClientRects().length);
+  if (!controls.length) return;
+  const first = controls[0], last = controls[controls.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement.id === 'reportModalTitle')) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 function clearPresetHighlight() {
-  document.querySelectorAll('#reportModalOverlay .preset-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#reportModalOverlay .preset-btn').forEach(b => {
+    b.classList.remove('active'); b.setAttribute('aria-pressed', 'false');
+  });
 }
 function setReportPreset(preset) {
-  document.querySelectorAll('#reportModalOverlay .preset-btn').forEach(b =>
-    b.classList.toggle('active', b.dataset.preset === preset));
+  document.querySelectorAll('#reportModalOverlay .preset-btn').forEach(b => {
+    const on = b.dataset.preset === preset; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+  });
   const fromInput = document.getElementById('reportDateFrom');
   const toInput   = document.getElementById('reportDateTo');
   if (preset === 'all') { fromInput.value = ''; toInput.value = ''; return; }
@@ -4340,13 +4996,33 @@ function setReportPreset(preset) {
   fromInput.value = d.toISOString().slice(0, 10);
   toInput.value = todayStr();
 }
-function doExportReport() {
+function doExportReport(previewOnly = false) {
+  if (!_reportStudentId || !updateReportSelection()) return;
   let from = document.getElementById('reportDateFrom').value;
   let to   = document.getElementById('reportDateTo').value;
-  if (from && to && from > to) { const t = from; from = to; to = t; }
-  closeReportModal();
-  if (_reportMode === 'results') exportResultsReport(_reportStudentId, from, to);
-  else exportStudentReport(_reportStudentId, from, to);
+  if (from && to && from > to) [from, to] = [to, from];
+  if (_reportMode === 'results') exportResultsReport(_reportStudentId, from, to, previewOnly);
+  else exportStudentReport(_reportStudentId, from, to, selectedReportSections(), previewOnly);
+}
+function deliverReport(html, filename, previewOnly) {
+  if (!previewOnly && JOURNAL_MODE !== 'preview') {
+    downloadReportHtml(html, filename); closeReportModal(); return;
+  }
+  // В изолированном предпросмотре загрузка файлов недоступна. Показываем ТУ ЖЕ
+  // строку HTML, что и при скачивании, без нового окна, скриптов и доступа к журналу.
+  _reviewedReport = {html, filename};
+  document.getElementById('reportModalOverlay').classList.add('reading');
+  document.getElementById('reportSettings').hidden = true;
+  document.getElementById('reportReview').hidden = false;
+  document.getElementById('reportSaveReviewed').hidden = JOURNAL_MODE === 'preview';
+  document.getElementById('reportModalTitle').textContent = 'Предпросмотр отчёта';
+  document.getElementById('reportPaper').srcdoc = html;
+  document.querySelector('#reportModalOverlay .report-modal').scrollTop = 0;
+  document.getElementById('reportModalTitle').focus({preventScroll:true});
+}
+function saveReviewedReport() {
+  if (!_reviewedReport || JOURNAL_MODE !== 'journal') return;
+  downloadReportHtml(_reviewedReport.html, _reviewedReport.filename); closeReportModal();
 }
 function downloadReportHtml(reportHtml, filename) {
   const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8' });
@@ -4361,7 +5037,7 @@ function reportPeriodLabel(from, to) {
   return 'период ' + (from ? formatDate(from) : '…') + ' – ' + (to ? formatDate(to) : '…');
 }
 
-function exportResultsReport(studentId, dateFrom, dateTo) {
+function exportResultsReport(studentId, dateFrom, dateTo, previewOnly = false) {
   const s = state.students.find(x => x.id === studentId);
   if (!s) return;
   const today = todayStr();
@@ -4424,7 +5100,7 @@ function exportResultsReport(studentId, dateFrom, dateTo) {
   ${rows || '<tr><td colspan="5" style="color:#999">За выбранный период результатов нет</td></tr>'}</table>
   <div class="footer">Отчёт сформирован автоматически в журнале репетитора</div>
 </body></html>`;
-  downloadReportHtml(reportHtml, `Результаты — ${s.name} — ${formatDate(today)}.html`);
+  deliverReport(reportHtml, `Результаты — ${s.name} — ${formatDate(today)}.html`, previewOnly);
 }
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
@@ -4448,6 +5124,7 @@ function formatDate(iso) {
 document.getElementById('studentModal').addEventListener('click', function(e) {
   if (e.target === this) closeStudentModal();
 });
+if (JOURNAL_MODE === 'preview') openJournalDemo();
 </script>
 
 </div><!-- /#appRoot -->
@@ -4478,23 +5155,46 @@ document.getElementById('studentModal').addEventListener('click', function(e) {
 
 
   <!-- Report Period Modal -->
-  <div class="report-modal-overlay" id="reportModalOverlay" onclick="if(event.target===this)closeReportModal()">
-    <div class="report-modal">
-      <h3 id="reportModalTitle">📄 Скачать отчёт</h3>
-      <div class="report-period-presets">
-        <button class="preset-btn" data-preset="month" onclick="setReportPreset('month')">Месяц</button>
-        <button class="preset-btn" data-preset="3month" onclick="setReportPreset('3month')">3 месяца</button>
-        <button class="preset-btn" data-preset="6month" onclick="setReportPreset('6month')">6 месяцев</button>
-        <button class="preset-btn active" data-preset="all" onclick="setReportPreset('all')">Всё время</button>
+  <div class="report-modal-overlay" id="reportModalOverlay" onclick="if(event.target===this)closeReportModal()" onkeydown="handleReportKeys(event)">
+    <div class="report-modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle" aria-describedby="reportContext">
+      <h3 id="reportModalTitle" tabindex="-1">Отчёт родителям</h3>
+      <p class="report-context" id="reportContext"></p>
+      <div id="reportSettings">
+        <fieldset class="report-period">
+          <legend>Период</legend>
+          <div class="report-period-presets">
+            <button type="button" class="preset-btn" data-preset="month" onclick="setReportPreset('month')">Месяц</button>
+            <button type="button" class="preset-btn" data-preset="3month" onclick="setReportPreset('3month')">3 месяца</button>
+            <button type="button" class="preset-btn" data-preset="6month" onclick="setReportPreset('6month')">6 месяцев</button>
+            <button type="button" class="preset-btn active" data-preset="all" onclick="setReportPreset('all')">Всё время</button>
+          </div>
+          <div class="report-date-row">
+            <div><label for="reportDateFrom">С</label><input type="date" id="reportDateFrom" oninput="clearPresetHighlight()"></div>
+            <div><label for="reportDateTo">По</label><input type="date" id="reportDateTo" oninput="clearPresetHighlight()"></div>
+          </div>
+        </fieldset>
+        <fieldset class="report-sections" id="reportSections" aria-describedby="reportSectionHelp">
+          <legend>Разделы отчёта</legend>
+          <p class="report-help" id="reportSectionHelp">В файл для родителя войдут только отмеченные разделы.</p>
+          <div class="report-options" id="reportOptions" onchange="updateReportSelection()"></div>
+          <p class="report-status" id="reportSelectionStatus" role="status" aria-live="polite"></p>
+        </fieldset>
+        <div class="report-actions">
+          <button type="button" id="reportPrimary" class="btn-primary" onclick="doExportReport()">Скачать</button>
+          <button type="button" id="reportInspect" class="btn-secondary" onclick="doExportReport(true)" hidden>Предпросмотр</button>
+          <button type="button" class="btn-secondary" onclick="closeReportModal()">Отмена</button>
+        </div>
       </div>
-      <div class="report-date-row">
-        <div><label>С</label><input type="date" id="reportDateFrom" oninput="clearPresetHighlight()"></div>
-        <div><label>По</label><input type="date" id="reportDateTo" oninput="clearPresetHighlight()"></div>
-      </div>
-      <div style="display:flex;gap:10px">
-        <button class="btn-primary" onclick="doExportReport()">Скачать</button>
-        <button class="btn-secondary" onclick="closeReportModal()">Отмена</button>
+      <div id="reportReview" hidden>
+        <p class="report-help">Так будет выглядеть файл для родителя.</p>
+        <iframe id="reportPaper" class="report-paper" title="Готовый отчёт для родителя" sandbox="" referrerpolicy="no-referrer"></iframe>
+        <div class="report-actions">
+          <button type="button" class="btn-primary" id="reportSaveReviewed" onclick="saveReviewedReport()" hidden>Скачать отчёт</button>
+          <button type="button" class="btn-secondary" onclick="showReportSettings()">К настройкам</button>
+          <button type="button" class="btn-secondary" onclick="closeReportModal()">Закрыть</button>
+        </div>
       </div>
     </div>
   </div>
-</body></html>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63380067da53b0c',t:'MTc5NjE0Mjg3NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63380067da53b0c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
