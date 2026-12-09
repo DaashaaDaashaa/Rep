@@ -144,24 +144,29 @@
   /* PUBLIC SLOT IMAGE */
   .slot-sched-top,.slot-image-tools { display:flex; align-items:center; flex-wrap:wrap; gap:9px 14px; }
   .slot-sched-top { margin-bottom:8px; } .slot-sched-top h2 { margin:0 auto 0 0; }
-  .slot-image-tools { margin:5px 0 10px; }
-  .second-clock-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:2px 0 12px; padding:8px 10px; background:#fbf6f9; border:1px solid var(--border); border-radius:12px; }
-  .second-clock-tools label { font-size:13px; color:#4e3d49; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .schedule-controls { margin-top:16px; padding:0 16px; min-width:0; border:1px solid #dfe5df; border-radius:var(--radius,14px); background:var(--surface,#fff); }
+  .schedule-controls > .second-clock-tools,.schedule-controls > .slot-image-tools { padding:12px 0; }
+  .schedule-controls > .second-clock-tools + .slot-image-tools { border-top:1px solid #e9ede9; }
+  .second-clock-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+  .second-clock-tools label { max-width:100%; min-width:0; font-size:13px; color:#615861; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .second-clock-tools select, .second-clock-tools input[type=number], .second-clock-tools input[type=text] { font:inherit; padding:6px 8px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--text); min-height:30px; }
   .second-clock-tools input[type=number] { width:64px; text-align:center; }
   .second-clock-tools input[type=text] { width:120px; }
-  .second-clock-tools .sct-custom { display:none; gap:8px; align-items:center; flex-wrap:wrap; }
+  .second-clock-tools .sct-custom { display:none; flex-basis:100%; min-width:0; gap:8px 12px; align-items:center; flex-wrap:wrap; }
   .second-clock-tools.custom .sct-custom { display:inline-flex; }
-  .second-clock-tools .sct-hint { font-size:12px; color:var(--muted); }
   .second-clock-tools .sct-off { display:none; color:var(--muted); font-size:13px; font-style:italic; }
   .second-clock-tools.none .sct-off { display:inline; }
-  .second-clock-tools.none .sct-hint-on { display:none; }
   .sg-corner small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
-  .btn-slot-image,.slot-image-close { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid #2a6648; border-radius:8px; padding:9px 14px; min-height:40px; font:600 14px/1.3 system-ui,sans-serif; cursor:pointer; text-decoration:none; }
-  .btn-slot-image { background:#2f694b; color:#fff; } .btn-slot-image:hover { background:#24553b; }
-  .btn-slot-image:focus-visible,.slot-zone input:focus-visible,.slot-image-close:focus-visible,.slot-image-readable summary:focus-visible { outline:3px solid #94708c; outline-offset:2px; }
-  .slot-zone { display:inline-flex; align-items:center; gap:6px; min-height:36px; font:13px/1.4 system-ui,sans-serif; color:#675a63; cursor:pointer; }
-  .slot-zone input { width:16px; height:16px; accent-color:#2f694b; }
+  .btn-slot-image,.slot-image-close { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; border-radius:9px; padding:9px 14px; min-height:40px; font:600 14px/1.3 system-ui,sans-serif; cursor:pointer; text-decoration:none; }
+  .btn-slot-image { background:#e4eee6; border-color:#c8d8cc; color:#4d6353; }
+  .btn-slot-image:hover { background:#dbe8de; border-color:#b6cbbb; }
+  .btn-slot-image:active { background:#d2e2d6; }
+  .slot-zone { display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px 8px; max-width:100%; min-width:0; font:500 13px/1.4 system-ui,sans-serif; color:#637368; }
+  .slot-zone select { max-width:100%; min-width:0; min-height:40px; padding:7px 10px; border:1px solid #ccd8ce; border-radius:9px; background:#f5f8f5; color:#536658; font:500 14px/1.4 system-ui,sans-serif; cursor:pointer; }
+  .slot-zone select:hover { border-color:#b4c6b8; }
+  .btn-slot-image:focus-visible,.slot-zone select:focus-visible,.slot-image-close:focus-visible,.slot-image-readable summary:focus-visible { outline:2px solid #688272; outline-offset:3px; }
+  .schedule-controls .second-clock-tools > label,.schedule-controls .slot-zone { display:grid; grid-template-columns:minmax(0,165px) minmax(0,236px); align-items:center; gap:4px 12px; }
+  .schedule-controls .second-clock-tools > label > select,.schedule-controls .slot-zone > select { min-width:0; width:100%; min-height:40px; }
   #slotImageNote:not(:empty) { margin:0 0 12px; color:#814454; font:13px/1.5 system-ui,sans-serif; }
   .slot-image-dialog { position:fixed; inset:0; margin:auto; padding:0; border:0; border-radius:14px; color:#35443a; background:#fff; box-shadow:0 12px 60px #17251d38; width:min(1000px,calc(100% - 24px)); max-height:90vh; max-height:90dvh; font:14px/1.5 system-ui,sans-serif; }
   .slot-image-dialog[open] { display:flex; flex-direction:column; }
@@ -177,11 +182,18 @@
   .public-slots-table { border-collapse:collapse; min-width:100%; background:white; color:#294637; font:14px/1.4 system-ui,sans-serif; text-align:center; white-space:nowrap; }
   .public-slots-table td,.public-slots-table th { border:1px solid #bfceba; padding:5px 8px; }
   .public-slots-table thead th { background:#dcebd3; } .public-slots-table tbody th { background:#edf4e7; }
-  .public-slots-table .clock-nsk,.public-slots-table .clock-msk { display:block; font-variant-numeric:tabular-nums; }
+  .public-slots-table .clock-primary,.public-slots-table .clock-msk { display:block; font-variant-numeric:tabular-nums; }
   .public-slots-table .clock-msk { margin-top:1px; font-size:.85em; font-weight:500; opacity:.78; }
   .public-slots-table .slot-chip { display:block; padding:2px 7px; border-radius:6px; }
   .slot-chip.can-book { background:#d5edc5; color:#245a36; } .slot-chip.no-book { background:#f9d7d1; color:#823b38; }
   @media (max-width:600px) {.slot-sched-top{align-items:flex-start}.slot-image-body{padding:6px}.slot-image-dialog .slot-image-head,.slot-image-foot{padding:10px 12px}.slot-image-tools{gap:4px 10px}.slot-image-close{min-height:36px}}
+  @media (max-width:700px) {
+    .schedule-controls { margin-top:12px; padding:0 12px; }
+    .schedule-controls .second-clock-tools > label,.schedule-controls .slot-zone { width:100%; grid-template-columns:minmax(0,1fr); }
+    .schedule-controls .slot-image-tools { gap:8px; }
+    .schedule-controls .second-clock-tools > label > select,.schedule-controls .slot-zone > select,.schedule-controls .btn-slot-image { min-height:44px; }
+  }
+  @media (max-width:520px) { .schedule-controls .btn-slot-image { width:100%; } }
   /* END PUBLIC SLOT IMAGE */
 
   /* ── SCHEDULE GRID ── */
@@ -2143,7 +2155,7 @@ let navigationRevision = 0;   // явные переходы во время п�
 let _reportStudentId = null;
 let _reportMode = 'general';
 let _qlEdit = null;   // ссылки: null | 'new' | id редактируемой
-let slotSheetMsk = true;   // показывать вторую строку выбранного часового пояса на картинке экспорта
+let slotSheetMode = 'auto';   // только в этой вкладке, вне данных журнала и облачной синхронизации
 let schedMobDay = null;   // расписание на телефоне: выбранный день (null = сегодня)
 const _slotDays = { brk: [], fsl: [] };   // выбранные дни в нижних формах: перерывы (brk) и свободные слоты (fsl)
 const SLOT_KINDS = {
@@ -2561,9 +2573,8 @@ function clockOffsetMinutes(value) {
   return Number.isFinite(n) ? Math.max(-limit, Math.min(limit, Math.round(n))) : 0;
 }
 function secondClockDefaults() { return { preset:'msk', name:'Москва', short:'МСК', offset:-240 }; }
-function secondClock() {
-  if (!state.secondClock || typeof state.secondClock !== 'object') state.secondClock = secondClockDefaults();
-  const c = state.secondClock;
+function secondClock(st = state) {
+  const c = st.secondClock && typeof st.secondClock === 'object' ? st.secondClock : secondClockDefaults();
   if (c.preset && c.preset !== 'custom' && c.preset !== 'none') {
     const p = CLOCK_PRESETS.find(x => x.id === c.preset);
     if (p) return { visible:true, name:p.name, short:p.short, offset:p.offset };
@@ -2651,7 +2662,8 @@ function readSctCustom() {
 }
 function secondClockToolsHtml() {
   const c = secondClock();
-  const presetId = state.secondClock && state.secondClock.preset ? state.secondClock.preset : (c.visible ? 'custom' : 'none');
+  const saved = state.secondClock || secondClockDefaults();
+  const presetId = saved.preset || (c.visible ? 'custom' : 'none');
   const presets = CLOCK_PRESETS.map(p => `<option value="${p.id}"${p.id===presetId?' selected':''}>${escClock(p.name)}</option>`).join('');
   const hours = Math.floor(Math.abs(c.offset)/60), mins = Math.abs(c.offset)%60;
   let sign;
@@ -2672,10 +2684,9 @@ function secondClockToolsHtml() {
         <select id="sctHours" onchange="setSecondClock(readSctCustom())">${hourSel}</select> ч
         <select id="sctMins" onchange="setSecondClock(readSctCustom())">${minSel}</select> мин
       </label>
-      <label>название: <input type="text" id="sctName" value="${escClock(state.secondClock.name||'')}" oninput="setSecondClock({preset:'custom', name:this.value}, true)" placeholder="Например, Казань"></label>
-      <label>коротко: <input type="text" id="sctShort" value="${escClock(state.secondClock.short||'')}" oninput="setSecondClock({preset:'custom', short:this.value}, true)" placeholder="КЗН" maxlength="5"></label>
+      <label>название: <input type="text" id="sctName" value="${escClock(saved.name||'')}" oninput="setSecondClock({preset:'custom', name:this.value}, true)" placeholder="Например, Казань"></label>
+      <label>коротко: <input type="text" id="sctShort" value="${escClock(saved.short||'')}" oninput="setSecondClock({preset:'custom', short:this.value}, true)" placeholder="КЗН" maxlength="5"></label>
     </span>
-    <span class="sct-hint sct-hint-on">Сверху — Новосибирск, ниже — выбранный город. На данные уроков эта настройка не влияет.</span>
     <span class="sct-off">Показывается только новосибирское время.</span>
   </div>`;
 }
@@ -2822,9 +2833,6 @@ function renderScheduleView() {
         <h2>📅 Расписание занятий</h2>
         <button class="prep-reset-btn" onclick="resetAllPrep()">↺ Сбросить отметки подготовки</button>
       </div>
-      ${slotImageTools(slotSheetMsk && secondClock().visible)}
-      ${secondClockToolsHtml()}
-      <p id="slotImageNote" role="status" aria-live="polite"></p>
       ${hasStudentsWithSchedule
         ? `<div class="schedule-legend">${legendHtml}</div>`
         : `<div style="color:var(--muted);font-size:14px;margin-bottom:16px">
@@ -2839,6 +2847,11 @@ function renderScheduleView() {
           ${rowsHtml}
         </div>
       </div>
+      <section class="schedule-controls" aria-label="Настройки времени и скачивание свободных слотов">
+        ${secondClockToolsHtml()}
+        ${slotImageTools()}
+        <p id="slotImageNote" role="status" aria-live="polite"></p>
+      </section>
       <div class="breaks-panel" id="breaksPanel" style="margin-top:20px"></div>
     </div>`;
   renderBreaksPanel();
@@ -2856,7 +2869,7 @@ function refreshScheduleClock(typing) {
   root.querySelector('#sgCorner').title = cornerClockCaption(cfg);
   root.querySelector('#sgCornerSecond').textContent = cfg.visible ? cfg.short : '';
   const key = root.querySelector('.ag-clock-key'); if (key) key.textContent = agendaClockCaption(cfg);
-  root.querySelector('.slot-image-tools').outerHTML = slotImageTools(slotSheetMsk && cfg.visible);
+  root.querySelector('.slot-image-tools').outerHTML = slotImageTools();
   if (!typing) {
     const form = root.querySelector('.second-clock-tools');
     const focus = form.contains(document.activeElement) ? document.activeElement.id : '';
@@ -2868,7 +2881,8 @@ function refreshScheduleClock(typing) {
 // ─── PUBLIC SLOT IMAGE ────────────────────────────────────────────────────────
 // На границе между журналом и экспортом оставляем только минуты, дни и доступность.
 // Ни отрисовщик картинки, ни текстовая альтернатива не получают объекты учеников.
-function buildPublicSlotTable(st) {
+function buildPublicSlotTable(st, offset = 0) {
+  const shift = clockOffsetMinutes(offset);
   const names = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
   const slots = names.map(() => new Uint8Array(1440)); // 0: не предложено, 1: свободно, 2: занято
   const used = new Set(), cuts = new Set(), freeEdges = new Set();
@@ -2884,9 +2898,11 @@ function buildPublicSlotTable(st) {
     const a = Number(m[1])*60 + Number(m[2]);
     const n = item.duration == null || item.duration === '' ? 60 : Number(item.duration);
     if (!Number.isInteger(n) || n <= 0 || n > 1440) return;
-    const b = a + n;
-    part(d, a, Math.min(1440,b), kind);
-    if (b > 1440) part((d+1)%7, 0, b-1440, kind);
+    // Сдвигаются и часы, и день недели, до расчёта пересечений и выбора столбцов.
+    const shifted = a + shift, day = (d + Math.floor(shifted/1440) + 7) % 7;
+    const start = ((shifted % 1440) + 1440) % 1440, end = start + n;
+    part(day, start, Math.min(1440,end), kind);
+    if (end > 1440) part((day+1)%7, 0, end-1440, kind);
   }
   const arr = x => Array.isArray(x) ? x : [];
   arr(st.freeSlots).forEach(f => mark(f,1));
@@ -2908,16 +2924,52 @@ function buildPublicSlotTable(st) {
   }
   return result;
 }
+// Настройка относится только к файлу, не к расписанию. Москва доступна и тогда,
+// когда второй пояс в журнале скрыт или вместо неё выбран другой город.
+function slotExportZone(st, requested) {
+  const chosen = secondClock(st);
+  const moscow = secondClockDefaults();
+  const city = chosen.visible ? chosen : moscow;
+  const other = chosen.visible && (chosen.name !== moscow.name || chosen.offset !== moscow.offset);
+  const options = [ ['both', `Новосибирск и ${city.name}`], ['msk', 'Только Москва'] ];
+  if (other) options.push(['city', `Только ${city.name}`]);
+  options.push(['nsk', 'Только Новосибирск']);
+  const mode = options.some(([id]) => id === requested) ? requested
+    : requested === 'city' ? 'msk' : chosen.visible ? 'both' : 'nsk';
+  const local = { name:'Новосибирск', short:'НСК', offset:0 };
+  const primary = mode === 'msk' ? moscow : mode === 'city' ? city : local;
+  const secondary = mode === 'both' ? city : null;
+  const utc = 'UTC' + secondClockOffset(7*60 + primary.offset);
+  const caption = secondary ? 'Дни недели — по Новосибирску'
+    : (mode === 'msk' ? 'Московское время' : mode === 'nsk' ? 'Новосибирское время' : 'Местное время') + ' · ' + utc;
+  return { options, mode, primary, secondary, caption, utc };
+}
+// Фиксируем и доступность, и пояс одним снимком в момент нажатия. Из этого же
+// снимка строятся PNG, SVG и текстовая версия; они не перечитывают настройки журнала.
+function buildPublicSlotSheet(st, mode) {
+  const {primary, secondary, caption, utc} = slotExportZone(st, mode);
+  return { ...buildPublicSlotTable(st, primary.offset), primary, secondary, caption, utc };
+}
 function slotSheetStatus(isFree) { return isFree ? 'слот свободен' : 'слот занят'; }
-function slotSheetTableHtml(table, second) {
-  const cfg = second ? secondClock() : null;
-  const head = second && cfg && cfg.visible ? `<small class="clock-msk">${escClock(cfg.short || cfg.name)}</small>` : '';
-  return `<table class="public-slots-table" aria-label="Свободные слоты на неделю"><thead><tr><th scope="col" title="Дни недели — по Новосибирску">Новосибирск${head}</th>${table.columns.map(day => `<th scope="col">${day}</th>`).join('')}</tr></thead><tbody>${table.rows.map(r => `<tr><th scope="row">${scheduleClockLines(r.start,r.end,cfg)}</th>${r.free.map(f => `<td><span class="slot-chip ${f ? 'can-book' : 'no-book'}">${slotSheetStatus(f)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function slotSheetTimes(r, sheet) {
+  // Строки уже разложены по дням и часам основного пояса этого файла.
+  const first = scheduleClockText(r.start,r.end), c = sheet.secondary;
+  return [first, c ? scheduleClockText(r.start,r.end,c) + (c.short ? ' '+c.short : '') : ''];
+}
+function slotSheetTableHtml(sheet) {
+  const sub = sheet.secondary;
+  const head = sub ? `<small class="clock-msk">${escClock(sub.short || sub.name)}</small>` : '';
+  const rows = sheet.rows.map(r => {
+    const [first, second] = slotSheetTimes(r,sheet);
+    const times = `<span class="clock-primary">${escClock(first)}</span>` + (second ? `<small class="clock-msk">${escClock(second)}</small>` : '');
+    return `<tr><th scope="row">${times}</th>${r.free.map(f => `<td><span class="slot-chip ${f ? 'can-book' : 'no-book'}">${slotSheetStatus(f)}</span></td>`).join('')}</tr>`;
+  }).join('');
+  return `<table class="public-slots-table" aria-label="Свободные слоты на неделю. ${escClock(sheet.caption)}"><thead><tr><th scope="col" title="${escClock(sheet.caption)}">${escClock(sheet.primary.name)}${head}</th>${sheet.columns.map(day => `<th scope="col">${day}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 // Одна раскладка для PNG и векторного резерва. Только системный шрифт и рисование,
 // без снимка DOM, внешних картинок, шрифтов и сетевых сервисов.
-function slotSheetArtwork(table, second) {
-  const cfg = second ? secondClock() : null; const has = !!(cfg && cfg.visible);
+function slotSheetArtwork(table) {
+  const cfg = table.secondary, has = !!cfg;
   // Для ранних/поздних интервалов нижняя строка может содержать «(накануне)» или подпись города.
   const needWide = has && table.rows.some(r => r.start < 300 || r.end > 1380 || (cfg.offset < 0 && r.start < -cfg.offset) || (cfg.offset > 0 && r.end > 1440 - cfg.offset));
   const m=22, timeW=needWide ? 228 : (has ? 176 : 140), cellW=161, top=66, head=has?45:40, rh=has?44:36;
@@ -2925,10 +2977,11 @@ function slotSheetArtwork(table, second) {
   const paint = ({rect,text}) => {
     rect(0,0,width,height,'#fafbf7');
     text('Свободные слоты',m,41,27,700,'#233b30','left');
-    text(has ? 'Дни недели — по Новосибирску' : 'Расписание на неделю',width-m,39,15,500,'#566c5f','right');
+    text(table.caption,width-m,39,15,500,'#566c5f','right');
     const w=width-2*m, h=head+rh*table.rows.length;
     rect(m,top,w,h,'#bac9b6'); rect(m+1,top+1,w-2,head-2,'#dcebd3');
-    text('Новосибирск',m+timeW/2,top+(has?19:26),16,700,'#294937','center');
+    const city = table.primary.name.length > 15 ? table.primary.short : table.primary.name;
+    text(city,m+timeW/2,top+(has?19:26),16,700,'#294937','center');
     if (has) text(cfg.short || cfg.name,m+timeW/2,top+36,13,500,'#294937','center',.78);
     table.columns.forEach((day,j) => {
       const x=m+timeW+cellW*j;
@@ -2937,8 +2990,9 @@ function slotSheetArtwork(table, second) {
     table.rows.forEach((r,i) => {
       const y=top+head+i*rh;
       rect(m+1,y,timeW-1,rh-1,'#edf4e7');
-      text(scheduleClockText(r.start,r.end),m+timeW/2,y+(has?18:24),15,600,'#33483b','center');
-      if (has) text(scheduleClockText(r.start,r.end,cfg) + (cfg.short ? ' ' + cfg.short : ''),m+timeW/2,y+35,12.5,500,'#33483b','center',.78);
+      const [first, second] = slotSheetTimes(r, table);
+      text(first,m+timeW/2,y+(has?18:24),15,600,'#33483b','center');
+      if (has) text(second,m+timeW/2,y+35,12.5,500,'#33483b','center',.78);
       r.free.forEach((free,j) => {
         const x=m+timeW+j*cellW;
         rect(x+1,y,cellW-1-(j===r.free.length-1 ? 1 : 0),rh-1,'#ffffff');
@@ -2955,8 +3009,8 @@ function publicSlotSvg(art) {
     text:(v,x,y,size,weight,c,align,alpha=1) => out.push(`<text x="${x}" y="${y}" fill-opacity="${alpha}" text-anchor="${align==='center'?'middle':align==='right'?'end':'start'}" font-size="${size}" font-weight="${weight}" fill="${c}">${v.replace(/[&<>]/g, k => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[k]))}</text>`)});
   out.push('</svg>'); return out.join('');
 }
-function makePublicSlotImage(table, msk) {
-  const art=slotSheetArtwork(table,msk);
+function makePublicSlotImage(sheet) {
+  const art=slotSheetArtwork(sheet);
   // До 2× для чёткости, без гигантских canvas на телефоне. Не обрезаем длинную таблицу.
   const scale=Math.min(2,4096/art.width,4096/art.height,Math.sqrt(8000000/(art.width*art.height)));
   if (scale >= 1) {
@@ -2980,33 +3034,34 @@ function makePublicSlotImage(table, msk) {
   }
   return {src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(publicSlotSvg(art)),ext:'svg'};
 }
-function slotImageTools(second) {
-  const c = secondClock();
-  const canShow = c.visible;
-  const label = canShow ? `Показывать второй пояс (${c.short || c.name}) на картинке` : 'Показывать второй пояс на картинке';
-  const title = canShow
-    ? `На картинке: сверху Новосибирск, снизу ${secondClockCaption(c)}.`
-    : 'Включите второй часовой пояс в расписании — и он появится и на картинке.';
-  return `<div class="slot-image-tools"><button type="button" class="btn-slot-image" id="slotImageDownload" onclick="downloadPublicSlots(this)"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать свободные слоты</button><label class="slot-zone" title="${escClock(title)}"><input type="checkbox" id="slotImageMsk"${second && canShow?' checked':''} onchange="slotSheetMsk=this.checked"${canShow?'':' disabled'}> ${escClock(label)}</label></div>`;
+function slotImageTools() {
+  const { options, mode } = slotExportZone(state, slotSheetMode);
+  return `<div class="slot-image-tools">
+    <label class="slot-zone" for="slotImageZone">Время на картинке
+      <select id="slotImageZone" onchange="slotSheetMode=this.value">${options.map(([id,label]) => `<option value="${id}"${mode===id?' selected':''}>${escClock(label)}</option>`).join('')}</select>
+    </label>
+    <button type="button" class="btn-slot-image" id="slotImageDownload" onclick="downloadPublicSlots(this)"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать свободные слоты</button>
+  </div>`;
 }
 function downloadPublicSlots(opener) {
   const msg=document.getElementById('slotImageNote');
   if (document.getElementById('publicSlotDialog')) return;
   try {
-    const table=buildPublicSlotTable(state), second=!!document.getElementById('slotImageMsk').checked && secondClock().visible;
+    const table=buildPublicSlotSheet(state, document.getElementById('slotImageZone')?.value || slotSheetMode);
     if (!table.rows.length) { if(msg) msg.textContent='В расписании пока нет интервалов. Добавьте свободный слот, занятие или перерыв — и скачайте таблицу.'; return; }
     if (msg) msg.textContent='';
-    const {src,ext}=makePublicSlotImage(table,second), fmt=ext.toUpperCase();
+    const {src,ext}=makePublicSlotImage(table), fmt=ext.toUpperCase();
     const dialog=document.createElement('dialog');dialog.id='publicSlotDialog';dialog.className='slot-image-dialog';
     dialog.setAttribute('aria-labelledby','publicSlotHeading');dialog.setAttribute('aria-modal','true');
-    const cfg = second ? secondClock() : null;
-    const helpAdd = second && cfg && cfg.visible ? ' Нижняя строка — ' + escClock(secondClockCaption(cfg)) + '.' : '';
-    dialog.innerHTML=`<header class="slot-image-head"><div><h2 id="publicSlotHeading">Свободные слоты</h2><p>Готовая картинка для отправки · ${fmt}</p></div><button type="button" class="slot-image-close">Закрыть</button></header><div class="slot-image-body"><img class="slot-image-result" alt="Расписание на неделю: зелёные интервалы свободны, красные заняты."><p class="slot-image-help">Зелёным отмечены только открытые вами окна. Уроки, перерывы и неотмеченное время недоступны для записи. Дни и основное время — по Новосибирску.${helpAdd}</p><details class="slot-image-readable"><summary>Текстовая версия таблицы</summary><div class="slot-table-scroll"></div></details></div><div class="slot-image-foot"><a class="btn-slot-image" id="slotImageSave">Сохранить ${fmt}</a><small></small></div>`;
+    const zoneInfo = table.secondary
+      ? 'Дни и верхняя строка — по Новосибирску. Нижняя строка — ' + table.secondary.name + '.'
+      : 'Время и дни недели: ' + table.primary.name + ' (' + table.utc + ').';
+    dialog.innerHTML=`<header class="slot-image-head"><div><h2 id="publicSlotHeading">Свободные слоты</h2><p>Готовая картинка для отправки · ${fmt}</p></div><button type="button" class="slot-image-close">Закрыть</button></header><div class="slot-image-body"><img class="slot-image-result" alt="Расписание на неделю: зелёные интервалы свободны, красные заняты."><p class="slot-image-help">Зелёным отмечены только открытые вами окна. Уроки, перерывы и неотмеченное время недоступны для записи. ${escClock(zoneInfo)}</p><details class="slot-image-readable"><summary>Текстовая версия таблицы</summary><div class="slot-table-scroll"></div></details></div><div class="slot-image-foot"><a class="btn-slot-image" id="slotImageSave">Сохранить ${fmt}</a><small></small></div>`;
     const link=dialog.querySelector('#slotImageSave');link.href=src;link.download='Свободные слоты.'+ext;
     dialog.querySelector('img').src=src;
     const embedded=window.self!==window.top && JOURNAL_MODE==='preview';
     dialog.querySelector('.slot-image-foot small').textContent=embedded ? 'Встроенный просмотр может блокировать загрузку. В отдельной вкладке кнопка сохраняет файл.' : (ext==='svg' ? 'Таблица сохранена в векторном формате без потери строк.' : 'Если загрузка не началась, нажмите «Сохранить PNG».');
-    const details=dialog.querySelector('details'); details.addEventListener('toggle',()=>{if(details.open && !details.querySelector('table')) details.lastElementChild.innerHTML=slotSheetTableHtml(table,second);});
+    const details=dialog.querySelector('details'); details.addEventListener('toggle',()=>{if(details.open && !details.querySelector('table')) details.lastElementChild.innerHTML=slotSheetTableHtml(table);});
     const done=()=>{dialog.remove(); if(opener?.isConnected) opener.focus({preventScroll:true});};
     const close=()=>{if(typeof dialog.close==='function' && dialog.open) dialog.close();else done();};
     dialog.addEventListener('close',done,{once:true});dialog.querySelector('.slot-image-close').onclick=close;
@@ -5647,5 +5702,5 @@ if (JOURNAL_MODE === 'preview') openJournalDemo();
       </div>
     </div>
   </div>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6759eaa4b4c9a02',t:'MTc5NjgzNjE4OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6759eaa4b4c9a02',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a675dd8588df5d33',t:'MTc5NjgzODc2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a675dd8588df5d33',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body></html>
