@@ -2118,8 +2118,7 @@ function explainBlockedLogin(msg) {
   if (hasSession()) {
     // Already logged in this browser session
     showApp();
-    // initApp() will be called below after STATE section loads
-    // We defer it so all functions are defined first
+    // Восстановим экран в самом конце скрипта, после инициализации всех настроек.
     window._autoInit = true;
   } else {
     // Password is pre-set — no hint needed
@@ -2140,6 +2139,7 @@ let state = {
 };
 
 let activeTab = 'topics';
+let navigationRevision = 0;   // явные переходы во время первого чтения облака
 let _reportStudentId = null;
 let _reportMode = 'general';
 let _qlEdit = null;   // ссылки: null | 'new' | id редактируемой
@@ -2288,6 +2288,7 @@ function syncKey() { return JSON.stringify(state, (k, v) => (k === 'view' || k =
 
 function loadFromCloud() {
   if (JOURNAL_MODE !== 'journal') return;
+  const navigationAtRead = navigationRevision;
   setCloudStatus('busy');
   fetch(JSONBIN_URL + '/latest', {
     headers: { 'X-Master-Key': JSONBIN_API_KEY, 'X-Bin-Meta': 'false' }
@@ -2298,7 +2299,16 @@ function loadFromCloud() {
     cloudLoaded = true;
     const cloudHasData = record && Array.isArray(record.students) && record.students.length > 0;
     if (cloudHasData && !isDirty()) {
+      const here = state.view, selected = state.activeId;
+      const keepHere = here === 'schedule' || navigationRevision !== navigationAtRead;
       state = migrateState(record);
+      // Данные берём из полученной записи, но не уводим с уже открытого расписания
+      // и не отменяем переход, сделанный, пока шло чтение. view/activeId не входят в syncKey.
+      if (keepHere) {
+        if (here === 'student' && state.students.some(s => s.id === selected)) {
+          state.view = 'student'; state.activeId = selected;
+        } else state.view = here === 'schedule' ? 'schedule' : 'dashboard';
+      }
       _lastSyncedKey = syncKey();            // ключ облачной версии — до добавления старых локальных отметок
       const absorbedPrep = absorbLegacyPrep();
       saveLocal();
@@ -2388,9 +2398,6 @@ function initApp() {
   }
   loadFromCloud();
 }
-
-// Auto-init if session already active (boot() set _autoInit)
-if (JOURNAL_MODE === 'journal' && window._autoInit) initApp();
 
 // ─── OFFLINE PREVIEW ─────────────────────────────────────────────────────────
 function openJournalDemo() {
@@ -2490,6 +2497,7 @@ function progressOf(s) {
 }
 
 function setNavActive(id) {
+  navigationRevision++;
   ['navHome','navSchedule'].forEach(btnId => {
     const btn = document.getElementById(btnId);
     if (btn) btn.classList.toggle('nav-active', btnId === id);
@@ -2521,11 +2529,12 @@ function showDashboard() {
 }
 
 function showScheduleView() {
+  // Сохраняем переход только после того, как удалось построить экран.
+  renderScheduleView();
   state.view = 'schedule';
   saveLocal();
   setNavActive('navSchedule');
   renderSidebar();
-  renderScheduleView();
 }
 
 // ─── SCHEDULE CLOCKS ──────────────────────────────────────────────────────────
@@ -2545,6 +2554,12 @@ const CLOCK_PRESETS = [
   { id:'vvo',   name:'Владивосток',             short:'ВЛД', offset:+180 },
   { id:'custom',name:'Другой город (своё смещение)', short:'', offset:0, custom:true }
 ];
+// От Новосибирска (UTC+7) до UTC−12 разница 19 часов. Не ограничиваем западные города 12 часами.
+const CLOCK_DIFF_HOURS = 19;
+function clockOffsetMinutes(value) {
+  const n = Number(value), limit = CLOCK_DIFF_HOURS * 60;
+  return Number.isFinite(n) ? Math.max(-limit, Math.min(limit, Math.round(n))) : 0;
+}
 function secondClockDefaults() { return { preset:'msk', name:'Москва', short:'МСК', offset:-240 }; }
 function secondClock() {
   if (!state.secondClock || typeof state.secondClock !== 'object') state.secondClock = secondClockDefaults();
@@ -2554,13 +2569,13 @@ function secondClock() {
     if (p) return { visible:true, name:p.name, short:p.short, offset:p.offset };
   }
   if (c.preset === 'none') return { visible:false, name:'', short:'', offset:0 };
-  const off = Math.round(Number(c.offset) || 0);
+  const off = clockOffsetMinutes(c.offset);
   const name = String(c.name || '').trim() || 'Другой город';
   let short = String(c.short || '').trim();
-  if (!short) short = (off >= 0 ? '+' : '−') + (Math.abs(off)/60).toFixed(off%60?1:0).replace('.0','').replace('.5','½') + 'ч';
-  return { visible: true, name, short, offset: Math.max(-720, Math.min(720, off)) };
+  if (!short) short = secondClockOffset(off) + 'ч';
+  return { visible: true, name, short, offset: off };
 }
-function setSecondClock(patch) {
+function setSecondClock(patch, typing = false) {
   if (!state.secondClock || typeof state.secondClock !== 'object') state.secondClock = secondClockDefaults();
   const base = state.secondClock.preset === 'custom' || state.secondClock.preset === 'none'
     ? state.secondClock
@@ -2571,14 +2586,12 @@ function setSecondClock(patch) {
     if (pick.hidden) { next.preset = 'none'; next.name = ''; next.short = ''; next.offset = 0; }
     else { next.name = pick.name; next.short = pick.short; next.offset = pick.offset; }
   }
-  next.offset = Math.max(-720, Math.min(720, Math.round(Number(next.offset) || 0)));
+  next.offset = clockOffsetMinutes(next.offset);
   next.name = String(next.name || '').trim();
   next.short = String(next.short || '').trim();
   state.secondClock = next;
-  // Чекбокс на картинке следит за видимостью: если второй пояс отключён — снимаем.
-  if (!secondClock().visible) slotSheetMsk = false;
   save();
-  renderScheduleView();
+  refreshScheduleClock(typing);
 }
 function parseClockCfg(cfg) {
   if (cfg === false || cfg == null) return null;
@@ -2586,7 +2599,7 @@ function parseClockCfg(cfg) {
   if (typeof cfg === 'number') return { visible: cfg !== 0, name:'', short:'', offset:cfg };
   if (typeof cfg === 'object' && cfg) {
     const off = Math.round(Number(cfg.offset) || 0);
-    return { visible: off !== 0 && cfg.visible !== false, name: String(cfg.name || ''), short: String(cfg.short || ''), offset: off };
+    return { visible: cfg.visible !== false, name: String(cfg.name || ''), short: String(cfg.short || ''), offset: off };
   }
   return null;
 }
@@ -2618,11 +2631,15 @@ function scheduleClockLines(start, end = null, cfg = true) {
   if (!c || !c.visible) return main;
   const short = (c.short || '').trim();
   const suffix = short ? ' ' + short : '';
-  const title = c.name
-    ? `${c.name} (${c.offset >= 0 ? '+' : '−'}${Math.abs(Math.round(c.offset/60))} ч от Новосибирска)`
-    : 'Второй часовой пояс';
-  return main + `<small class="clock-msk" title="${escClock(title)}">${scheduleClockText(start, end, c)}${suffix}</small>`;
+  return main + `<small class="clock-msk" title="${escClock(secondClockCaption(c))}">${scheduleClockText(start,end,c)}${escClock(suffix)}</small>`;
 }
+function secondClockOffset(minutes) {
+  const n = Math.abs(minutes), h = Math.floor(n/60), m = n%60;
+  return (minutes < 0 ? '−' : '+') + h + (m ? ':'+String(m).padStart(2,'0') : '');
+}
+function secondClockCaption(c) { return `${c.name} (${secondClockOffset(c.offset)} ч от Новосибирска)`; }
+function cornerClockCaption(c) { return 'Дни недели — по Новосибирску (UTC+7).' + (c.visible ? ' Нижняя строка — ' + secondClockCaption(c) + '.' : ''); }
+function agendaClockCaption(c) { return 'Сверху — Новосибирск' + (c.visible ? ', под ним — ' + c.name + '.' : '.'); }
 function readSctCustom() {
   const sign = document.getElementById('sctSign')?.value === '+' ? 1 : -1;
   const h = Number(document.getElementById('sctHours')?.value || 0);
@@ -2640,7 +2657,7 @@ function secondClockToolsHtml() {
   let sign;
   if (presetId === 'custom' && c.offset === 0) sign = (state.secondClock && state.secondClock.customSign === '-') ? '−' : '+';
   else sign = c.offset < 0 ? '−' : '+';
-  const hourSel = Array.from({length:13}, (_,i) => `<option value="${i}"${i===hours?' selected':''}>${String(i).padStart(2,'0')}</option>`).join('');
+  const hourSel = Array.from({length:CLOCK_DIFF_HOURS + 1}, (_,i) => `<option value="${i}"${i===hours?' selected':''}>${String(i).padStart(2,'0')}</option>`).join('');
   const minSel = [0,15,30,45].map(m => `<option value="${m}"${m===mins?' selected':''}>${String(m).padStart(2,'0')}</option>`).join('');
   const isCustom = presetId === 'custom';
   return `<div class="second-clock-tools ${isCustom?'custom':''} ${c.visible?'':'none'}">
@@ -2655,8 +2672,8 @@ function secondClockToolsHtml() {
         <select id="sctHours" onchange="setSecondClock(readSctCustom())">${hourSel}</select> ч
         <select id="sctMins" onchange="setSecondClock(readSctCustom())">${minSel}</select> мин
       </label>
-      <label>название: <input type="text" id="sctName" value="${escClock(state.secondClock.name||'')}" oninput="setSecondClock({preset:'custom', name:this.value})" placeholder="Например, Казань"></label>
-      <label>коротко: <input type="text" id="sctShort" value="${escClock(state.secondClock.short||'')}" oninput="setSecondClock({preset:'custom', short:this.value})" placeholder="КЗН" maxlength="5"></label>
+      <label>название: <input type="text" id="sctName" value="${escClock(state.secondClock.name||'')}" oninput="setSecondClock({preset:'custom', name:this.value}, true)" placeholder="Например, Казань"></label>
+      <label>коротко: <input type="text" id="sctShort" value="${escClock(state.secondClock.short||'')}" oninput="setSecondClock({preset:'custom', short:this.value}, true)" placeholder="КЗН" maxlength="5"></label>
     </span>
     <span class="sct-hint sct-hint-on">Сверху — Новосибирск, ниже — выбранный город. На данные уроков эта настройка не влияет.</span>
     <span class="sct-off">Показывается только новосибирское время.</span>
@@ -2708,7 +2725,7 @@ function renderScheduleView() {
   times.forEach(({ h, m }, rowIdx) => {
     const isHour = m === 0;
     const showLabel = isHour || m === 30;
-    rowsHtml += `<div class="sg-time ${isHour ? 'hour-mark' : ''}">${showLabel ? scheduleClockLines(h*60+m) : ''}</div>`;
+    rowsHtml += `<div class="sg-time ${isHour ? 'hour-mark' : ''}"${showLabel ? ` data-clock-start="${h*60+m}"` : ''}>${showLabel ? scheduleClockLines(h*60+m) : ''}</div>`;
 
     DAYS.forEach((day, di) => {
       const isToday = di === todayIdx;
@@ -2761,7 +2778,7 @@ function renderScheduleView() {
   const agHtml = agItems.map(it => {
     const item = it.f || it.b || it.l;
     const start = tmin(it.t), end = start + Number(item.duration || 60);
-    const clock = `<div class="ag-time">${scheduleClockLines(start,end)}</div>`;
+    const clock = `<div class="ag-time" data-clock-start="${start}" data-clock-end="${end}">${scheduleClockLines(start,end)}</div>`;
     if (it.kind === 'f') {
       const f = it.f, d = f.duration || 60;
       return `<div class="ag-item ag-free">${clock}
@@ -2784,7 +2801,7 @@ function renderScheduleView() {
   const agendaBlock = `<div class="ag-wrap">
     <div class="ag-pills">${DAYS.map((d, i) => `<button class="ag-pill ${i === agDay ? 'active' : ''} ${i === todayIdx ? 'today' : ''}" onclick="setSchedMobDay(${i})">${d}<small>${lessonsByDay[i].length || '·'}</small></button>`).join('')}</div>
     <div class="ag-title">${FULL_DAYS[agDay]}${agDay === todayIdx ? ' · сегодня' : ''}</div>
-    ${agHtml ? '<p class="ag-clock-key">Сверху — Новосибирск' + (secondClock().visible ? ', под ним — ' + secondClock().name + '.' : '.') + '</p>' + agHtml : '<div class="ag-empty">В этот день занятий нет</div>'}
+    ${agHtml ? '<p class="ag-clock-key">' + escClock(agendaClockCaption(secondClock())) + '</p>' + agHtml : '<div class="ag-empty">В этот день занятий нет</div>'}
   </div>`;
 
   // Legend
@@ -2817,7 +2834,7 @@ function renderScheduleView() {
       ${agendaBlock}
       <div class="schedule-grid-wrap">
         <div class="schedule-grid" style="--cell-h:${CELL_H}px">
-          <div class="sg-corner" id="sgCorner" title="Дни недели — по Новосибирску (UTC+7).${(() => { const c=secondClock(); return c.visible ? ' Нижняя строка — ' + c.name + ' (' + (c.offset>=0?'+':'−') + Math.abs(Math.round(c.offset/60)) + ' ч).' : ''; })()}"><span>Новосибирск</span><small id="sgCornerSecond">${(() => { const c=secondClock(); return c.visible ? c.short : ''; })()}</small></div>
+          <div class="sg-corner" id="sgCorner" title="${escClock(cornerClockCaption(secondClock()))}"><span>Новосибирск</span><small id="sgCornerSecond">${secondClock().visible ? escClock(secondClock().short) : ''}</small></div>
           ${DAYS.map((d, i) => `<div class="sg-day-header ${i === todayIdx ? 'today' : ''}">${d}</div>`).join('')}
           ${rowsHtml}
         </div>
@@ -2825,6 +2842,27 @@ function renderScheduleView() {
       <div class="breaks-panel" id="breaksPanel" style="margin-top:20px"></div>
     </div>`;
   renderBreaksPanel();
+}
+
+// Не заменяем всю сетку и не уничтожаем поле, пока пользователь печатает название города.
+function refreshScheduleClock(typing) {
+  const root = document.querySelector('#mainContent .schedule-view');
+  if (!root) return;
+  const cfg = secondClock();
+  root.querySelectorAll('[data-clock-start]').forEach(el => {
+    const end = el.hasAttribute('data-clock-end') ? Number(el.dataset.clockEnd) : null;
+    el.innerHTML = scheduleClockLines(Number(el.dataset.clockStart), end, cfg);
+  });
+  root.querySelector('#sgCorner').title = cornerClockCaption(cfg);
+  root.querySelector('#sgCornerSecond').textContent = cfg.visible ? cfg.short : '';
+  const key = root.querySelector('.ag-clock-key'); if (key) key.textContent = agendaClockCaption(cfg);
+  root.querySelector('.slot-image-tools').outerHTML = slotImageTools(slotSheetMsk && cfg.visible);
+  if (!typing) {
+    const form = root.querySelector('.second-clock-tools');
+    const focus = form.contains(document.activeElement) ? document.activeElement.id : '';
+    form.outerHTML = secondClockToolsHtml();
+    if (focus) document.getElementById(focus)?.focus({preventScroll:true});
+  }
 }
 
 // ─── PUBLIC SLOT IMAGE ────────────────────────────────────────────────────────
@@ -2947,7 +2985,7 @@ function slotImageTools(second) {
   const canShow = c.visible;
   const label = canShow ? `Показывать второй пояс (${c.short || c.name}) на картинке` : 'Показывать второй пояс на картинке';
   const title = canShow
-    ? `На картинке: сверху Новосибирск, снизу ${c.name} (${c.offset>=0?'+':'−'}${Math.abs(Math.round(c.offset/60))} ч).`
+    ? `На картинке: сверху Новосибирск, снизу ${secondClockCaption(c)}.`
     : 'Включите второй часовой пояс в расписании — и он появится и на картинке.';
   return `<div class="slot-image-tools"><button type="button" class="btn-slot-image" id="slotImageDownload" onclick="downloadPublicSlots(this)"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать свободные слоты</button><label class="slot-zone" title="${escClock(title)}"><input type="checkbox" id="slotImageMsk"${second && canShow?' checked':''} onchange="slotSheetMsk=this.checked"${canShow?'':' disabled'}> ${escClock(label)}</label></div>`;
 }
@@ -2962,7 +3000,7 @@ function downloadPublicSlots(opener) {
     const dialog=document.createElement('dialog');dialog.id='publicSlotDialog';dialog.className='slot-image-dialog';
     dialog.setAttribute('aria-labelledby','publicSlotHeading');dialog.setAttribute('aria-modal','true');
     const cfg = second ? secondClock() : null;
-    const helpAdd = second && cfg && cfg.visible ? ' Ниже указано время ' + cfg.name + ' (' + (cfg.offset>=0?'+':'−') + Math.abs(Math.round(cfg.offset/60)) + ' ч от Новосибирска).' : '';
+    const helpAdd = second && cfg && cfg.visible ? ' Нижняя строка — ' + escClock(secondClockCaption(cfg)) + '.' : '';
     dialog.innerHTML=`<header class="slot-image-head"><div><h2 id="publicSlotHeading">Свободные слоты</h2><p>Готовая картинка для отправки · ${fmt}</p></div><button type="button" class="slot-image-close">Закрыть</button></header><div class="slot-image-body"><img class="slot-image-result" alt="Расписание на неделю: зелёные интервалы свободны, красные заняты."><p class="slot-image-help">Зелёным отмечены только открытые вами окна. Уроки, перерывы и неотмеченное время недоступны для записи. Дни и основное время — по Новосибирску.${helpAdd}</p><details class="slot-image-readable"><summary>Текстовая версия таблицы</summary><div class="slot-table-scroll"></div></details></div><div class="slot-image-foot"><a class="btn-slot-image" id="slotImageSave">Сохранить ${fmt}</a><small></small></div>`;
     const link=dialog.querySelector('#slotImageSave');link.href=src;link.download='Свободные слоты.'+ext;
     dialog.querySelector('img').src=src;
@@ -5531,6 +5569,12 @@ function formatDate(iso) {
 document.getElementById('studentModal').addEventListener('click', function(e) {
   if (e.target === this) closeStudentModal();
 });
+// ─── RESUME JOURNAL SESSION ──────────────────────────────────────────────────
+// Здесь CLOCK_PRESETS, обработчики вкладок и остальные зависимости уже готовы.
+if (JOURNAL_MODE === 'journal' && window._autoInit) {
+  window._autoInit = false;
+  initApp();
+}
 if (JOURNAL_MODE === 'preview') openJournalDemo();
 </script>
 
@@ -5603,5 +5647,5 @@ if (JOURNAL_MODE === 'preview') openJournalDemo();
       </div>
     </div>
   </div>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6759eaa4b4c9a02',t:'MTc5NjgzNjE4OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6759eaa4b4c9a02',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body></html>
